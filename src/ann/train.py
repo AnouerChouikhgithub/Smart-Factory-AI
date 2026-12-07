@@ -79,9 +79,15 @@ def run_experiment(
     batch_size: Optional[int] = None,
     seed: int = SEED,
     verbose: int = 0,
-    calculate_test: bool = True,
+    calculate_test: bool = False,
 ) -> Dict[str, object]:
-    """Train one ANN configuration and return its full record."""
+    """Train one ANN configuration and return its full record.
+
+    ``calculate_test`` defaults to ``False`` so that the Phase 1 / Phase 2
+    separation cannot be broken by omission: a development call never scores
+    the test split unless the caller explicitly asks for it, and the only
+    caller that does is the deliberate historical re-evaluation path.
+    """
     max_epochs = int(_ANN["max_epochs"] if max_epochs is None else max_epochs)
     batch_size = int(_ANN["batch_size"] if batch_size is None else batch_size)
 

@@ -1,244 +1,162 @@
-# Smart Factory AI — ANN + RNN
+# Smart Factory AI — ANN Predictive Maintenance + RNN Temperature Forecasting
 
-Machine-learning foundation of the Smart Factory AI project:
+A reproducible machine-learning study in two parts, built for the *Projet IA*
+assignment and documented to academic standards:
 
-* **Part 1 — ANN (predictive maintenance):** binary classification of machine
-  failure on the genuine **AI4I 2020** dataset, with three network sizes, nine
-  learning-rate experiments, an imbalance study, **validation-F1 model
-  selection**, a **validation-selected decision threshold**, a real
-  validation-instance demonstration and a single final test evaluation.
-* **Part 2 — RNN (temperature forecasting):** the professor's 6,000-point IoT
-  temperature series, chronological 70/15/15 split, training-only
-  normalisation, sliding windows, the naive baseline and an
+* **Part 1 — ANN (predictive maintenance).** Binary classification of
+  `Machine failure` on the genuine **AI4I 2020** dataset, with three network
+  sizes, nine architecture × learning-rate experiments, an evidence-based
+  imbalance study, **validation-F1 model selection**, a **validation-selected
+  decision threshold**, a real validation-instance demonstration, and a single
+  final test evaluation.
+* **Part 2 — RNN (temperature forecasting).** The assignment's 6,000-point IoT
+  temperature series, replicated exactly, with a chronological 70/15/15 split,
+  training-only normalisation, sliding windows, the naive baseline and an
   **MLP / SimpleRNN / LSTM** comparison plus window-size experiments
-  (6 / 48 / 144 measurements), with an additional **common-test-target**
-  fairness analysis.
+  (6 / 48 / 144) and an additional common-target fairness analysis.
 
-Methodological audit and corrections are documented in
-[`docs/SCIENTIFIC_AUDIT_REPORT.md`](docs/SCIENTIFIC_AUDIT_REPORT.md).
-
-All reported numbers were produced by executing this code. See
-[`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) for the
-full methodology, results and discussion, and
-[`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for the
-verified status of every deliverable.
+Every number in this repository was produced by executing the code in this
+repository, and every result table in the documentation is generated from the
+artifacts rather than typed by hand.
 
 ---
 
-## Project structure
+## 1. Overview
 
-```
-Smart-Factory-AI/
-├── config.yaml                  # seeds, splits, architectures, learning rates, windows
-├── requirements.txt
-├── data/
-│   ├── raw/                     # ai4i2020.csv (original, unmodified) + archive
-│   ├── processed/ann_splits/    # train.csv, val.csv, test.csv (exact membership)
-│   └── generated/               # temperature_series.csv
-├── notebooks/                   # 01-06, executed with outputs
-├── src/
-│   ├── config.py
-│   ├── data/          load_ann_data.py, temperature.py
-│   ├── preprocessing/ ann_preprocessing.py, rnn_preprocessing.py
-│   ├── ann/           models.py, train.py, experiments.py, evaluate.py
-│   ├── rnn/           models.py, train.py, experiments.py
-│   └── evaluation/    metrics.py, plots.py
-├── scripts/                     # run_ann_pipeline.py, run_rnn_pipeline.py,
-│                                # finalize_ann.py, generate_docs.py,
-│                                # verify_artifacts.py, build_notebooks.py
-├── models/{ann,rnn}/            # .keras models + preprocessing artifacts
-├── results/{ann,rnn}/           # CSV / JSON tables and PNG figures
-├── tests/                       # automated tests (data, preprocessing, ANN, RNN, results)
-└── docs/
-```
-
-Notebooks contain no training logic — they call the modules above, so a figure
-in a notebook is the same result the command-line pipeline produces.
-
----
-
-## Installation
-
-Requires **Python 3.11 – 3.14** (developed and verified on 3.14.3, Windows).
-
-```bash
-# from the project root
-py -3 -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt      # Windows
-# source .venv/bin/activate && pip install -r requirements.txt    # Linux / macOS
-```
-
-Register the notebook kernel (only needed to run the notebooks):
-
-```bash
-.venv/Scripts/python.exe -m ipykernel install --user --name smartfactory-ai --display-name "Smart Factory AI"
-```
-
----
-
-## Dataset download
-
-The ANN dataset is **downloaded automatically** by
-`src/data/load_ann_data.py` from the official UCI archive:
-
-* Page: https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
-* Archive: `https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip`
-
-It is stored as `data/raw/ai4i2020.csv` (10,000 rows × 14 columns, unmodified).
-To refresh it manually:
-
-```bash
-.venv/Scripts/python.exe -c "from src.data.load_ann_data import download_dataset; download_dataset(force=True)"
-```
-
-The RNN series is not downloaded: it is generated from the professor's formula
-by `src/data/temperature.py` (`data/generated/temperature_series.csv`).
-
----
-
-## Running the experiments
-
-```bash
-# Part 1 - ANN: Phase 1 (EDA, split, imbalance study, 9 validation-only
-#               experiments, validation-F1 selection) then Phase 2 (threshold
-#               selection on validation, ONE test evaluation, persistence)
-.venv/Scripts/python.exe scripts/run_ann_pipeline.py
-
-# Part 2 - RNN: generation, comparison (naive/MLP/SimpleRNN/LSTM),
-#               window experiments 6/48/144 (prescribed) + common-target
-#               fairness analysis, persistence
-.venv/Scripts/python.exe scripts/run_rnn_pipeline.py
-
-# Regenerate every result table in the documentation from the artifacts
-.venv/Scripts/python.exe scripts/generate_docs.py
-```
-
-Both training pipelines are deterministic (fixed seeds) and regenerate
-everything under `results/` and `models/`. The ANN test split is read only by
-Phase 2, after model and threshold selection are frozen; the archived
-exploratory table that scored all nine candidates on test lives under
-`results/ann/historical/` and was not used for selection.
-
-If the nine ANN experiments have already been executed and only the final
-evaluation/persistence step needs to be redone:
-
-```bash
-.venv/Scripts/python.exe scripts/finalize_ann.py
-```
-
-### Running the notebooks
-
-```bash
-# regenerate the notebook sources from scripts/build_notebooks.py
-.venv/Scripts/python.exe scripts/build_notebooks.py
-
-# execute them in place (outputs + figures are rendered into the notebooks)
-.venv/Scripts/python.exe -m nbconvert --to notebook --execute --inplace \
-    --ExecutePreprocessor.timeout=3600 \
-    --ExecutePreprocessor.kernel_name=smartfactory-ai notebooks/*.ipynb
-```
-
-| Notebook | Content |
+| | |
 |---|---|
-| `01_ANN_Data_Exploration.ipynb` | source, dimensions, types, missing values, duplicates, distributions, correlations, outliers, target imbalance |
-| `02_ANN_Training.ipynb` | stratified split, encoder/scaler (train-only), imbalance study, `model.summary()` for the 3 architectures, training of the selected model, curves |
-| `03_ANN_Experiments.ipynb` | the 9 validation-only experiments, validation-accuracy vs parameters, validation-F1 selection versus accuracy-leader, threshold selection, validation-instance demo, final test evaluation |
-| `04_RNN_Temperature_Data.ipynb` | generation formula, chronological split, normalisation, `fenetrer`, shapes, naive baseline |
-| `05_RNN_Training.ipynb` | MLP / SimpleRNN / LSTM training and the required comparison table (normalised and Celsius MAE) |
-| `06_RNN_Window_Experiments.ipynb` | windows 6 / 48 / 144 for MLP and LSTM, plus the common-target fairness analysis |
+| **Task 1** | Binary classification — will this machine fail? |
+| **Task 2** | One-step-ahead regression — what will the temperature sensor read next? |
+| **Data 1** | [AI4I 2020 Predictive Maintenance](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset), UCI ID 601, 10,000 × 14, 3.39 % failures |
+| **Data 2** | Synthetic IoT series from the assignment formula, 6,000 points, 10-minute sampling |
+| **Stack** | Python 3.11–3.14, TensorFlow 2.16+ / Keras 3, scikit-learn, pandas, matplotlib |
+| **Entry points** | `scripts/run_ann_pipeline.py`, `scripts/run_rnn_pipeline.py`, six notebooks |
+| **Verification** | 80 automated tests + a reload-and-recompute artifact check |
 
----
+## 2. Motivation and problem statement
 
-## Running the tests
+Predictive maintenance is where a factory most directly benefits from machine
+learning: a failure detected early becomes a planned intervention instead of an
+unplanned stop. Two properties of the problem shape everything in this project:
 
-```bash
-.venv/Scripts/python.exe -m pytest tests -v
+1. **Failures are rare.** With 3.39 % positives, a model that always predicts
+   "no failure" already scores 96.6 % accuracy. Accuracy therefore cannot be the
+   objective, and the project selects and thresholds its model on the failure
+   class instead.
+2. **Sensor data are ordered in time.** A feed-forward network sees a flattened
+   window with no notion of order; a recurrent network carries a hidden state
+   that summarises the past. Part 2 measures whether that actually helps on a
+   controlled series.
+
+## 3. Objectives
+
+- Build a clean, modular, reproducible ANN pipeline on a real public dataset.
+- Remove target leakage (identifiers and failure-mode labels) before modelling.
+- Handle class imbalance with measured evidence, not assumption.
+- Compare three architectures and three learning rates and justify the
+  operational selection on validation data only.
+- Choose the decision threshold on validation predictions, then evaluate the
+  test split exactly once.
+- Replicate the assignment's temperature generator verbatim and preserve its
+  chronological split and training-only normalisation.
+- Compare a naive baseline against MLP, SimpleRNN and LSTM, and study the effect
+  of the window size.
+- Keep documentation generated from artifacts so text cannot drift from results.
+
+## 4. The two modules
+
+### 4.1 ANN — predictive maintenance
+
+```
+clean → stratified 70/15/15 → one-hot + standardise (fit on train)
+      → Phase 1: imbalance study → 9 runs (validation only) → select on val F1
+                 → threshold optimisation on validation predictions
+      → Phase 2: retrain → freeze threshold → test evaluated ONCE → persist
 ```
 
-The suite covers data integrity, preprocessing (including proof that the scaler
-is fitted on the training split only and that oversampling/class weights use
-training labels only), ANN behaviour/serialization, validation-only selection,
-validation-only threshold optimisation, RNN generation/splitting/windowing,
-common-target alignment and consistency between result tables, metadata and the
-documentation. Last result is saved in `results/TEST_RESULTS.txt`.
+### 4.2 RNN — temperature forecasting
 
-### Verifying the persisted artifacts
-
-```bash
-.venv/Scripts/python.exe scripts/verify_artifacts.py
+```
+generate 6,000 points → chronological 4,200/900/900 → normalise (train only)
+      → sliding windows (fenetre = 48) → naive baseline
+      → MLP / SimpleRNN / LSTM → window grid 6 / 48 / 144 → common-target check
 ```
 
-Reloads the saved ANN (with its preprocessing) and the RNN models, recomputes
-their test metrics from the persisted splits/series at the recorded decision
-threshold, checks the metadata is complete, and verifies the common-target
-models on their identical targets. Last result is saved in
-`results/ARTIFACT_VERIFICATION.txt`.
+## 5. Dataset sources
 
----
+| Dataset | Source | Role |
+|---|---|---|
+| AI4I 2020 | UCI ML Repository ID 601 — <https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset> | downloaded automatically to `data/raw/ai4i2020.csv` |
+| Temperature series | generated by `src/data/temperature.py` from the assignment formula, seed 42 | `data/generated/temperature_series.csv` |
 
-## Generated artifacts
+Details, schema and cleaning results: [`docs/DATASETS.md`](docs/DATASETS.md).
 
-**Results**
+## 6. Architecture overview
 
-| Path | Content |
-|---|---|
-| `results/ann/dataset_overview.json` | dataset facts (rows, columns, dtypes, target counts, features) |
-| `results/ann/cleaning_report.json` | missing values / duplicates found and removed |
-| `results/ann/splits_overview.json` | split shapes, input dimension, positive rates |
-| `results/ann/imbalance_strategy_comparison.csv` | the three imbalance strategies scored on validation |
-| `results/ann/ann_experiments.csv` | the 9 development experiments — training/validation metrics only, no test column |
-| `results/ann/tables/ann_experiment_summary.csv` | report-ready comparison table |
-| `results/ann/selected_model.json` | selected configuration, criterion and the accuracy-leading comparison |
-| `results/ann/threshold_optimization.{csv,json}` | every candidate threshold and its validation metrics |
-| `results/ann/validation_prediction.json` | the real validation instance, its inputs, probabilities and threshold |
-| `results/ann/final_test_evaluation.txt` / `final_evaluation.json` | final test metrics at the selected threshold and at 0.5 |
-| `results/ann/test_classification_report.json` | per-class precision / recall / F1 |
-| `results/ann/historical/` | archived pre-correction exploratory table (test metrics for all 9), not used for selection |
-| `results/experiment_manifest.json` | seed, configuration, software versions, source-artifact paths |
-| `results/rnn/dataset_generation.json` | formula, seed, series statistics |
-| `results/rnn/windowing_metadata.json` | window, boundaries, shapes, normalisation |
-| `results/rnn/model_comparison.csv` | Naive / MLP / SimpleRNN / LSTM (normalised and Celsius MAE) |
-| `results/rnn/window_experiments.csv` | prescribed windows 6 / 48 / 144, with the number of test targets |
-| `results/rnn/common_target_window_experiments.csv` | additional fairness analysis on identical test targets |
-| `results/*/figures/*.png` | all figures (EDA, curves, confusion matrix, ROC, forecasts) |
+**ANN** — dense networks, ReLU hidden layers, one sigmoid output, Adam +
+binary cross-entropy, batch 32, early stopping on `val_loss`:
 
-**Models**
+| Name | Layers | Parameters |
+|---|---|---:|
+| SMALL | Dense(16) → Dense(1) | 161 |
+| MEDIUM | Dense(64) → Dense(32) → Dense(1) | 2,689 |
+| LARGE | Dense(128) → Dense(64) → Dense(32) → Dense(1) | 11,521 |
 
-| Path | Content |
-|---|---|
-| `models/ann/best_ann_model.keras` | selected ANN |
-| `models/ann/preprocessor.joblib` | fitted encoder + scaler |
-| `models/ann/features.json` | feature order, raw columns and exclusions |
-| `models/ann/training_config.json` | architecture, features, preprocessing reference, strategy, LR, **threshold + rule**, selection criterion, seed, validation and test metrics |
-| `models/rnn/{mlp,simplernn,lstm}_w48.keras` | the three forecasting models |
-| `models/rnn/rnn_config.json` | architecture per model, window, normalisation, training settings, seed, MAE in both units |
-| `models/rnn/*_w6.keras`, `*_w144.keras` | prescribed window-experiment models |
-| `models/rnn/*_commontarget.keras` | common-target fairness-analysis models |
+**RNN** — exactly as prescribed, linear output:
 
----
+| Model | Layers | Parameters (window 48) |
+|---|---|---:|
+| MLP | Flatten → Dense(64, ReLU) → Dense(1) | 3,201 |
+| SimpleRNN | SimpleRNN(32) → Dense(1) | 1,121 |
+| LSTM | LSTM(32) → Dense(1) | 4,385 |
 
-## Key results (measured)
+## 7. Experimental methodology
 
-**ANN — 9 development experiments** (`results/ann/tables/ann_experiment_summary.csv`,
-validation data only, no test access). Validation accuracy stays between
-0.9700 and 0.9807 for 161 → 11,521 parameters, while validation F1 spans
-0.4000–0.6742. Selected by validation F1: **MEDIUM, lr = 0.01, 2,689
-parameters, val F1 0.6742, val recall 0.5882, val accuracy 0.9807**. The
-accuracy-leading rule picks the same configuration on this grid; both are
-reported.
+The reasoning is documented in [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md); in
+short:
 
-**ANN — threshold and final test** (`results/ann/final_evaluation.json`). The
-threshold is chosen on validation predictions only: **0.33** (validation F1
-0.6742 → 0.7010). Final test at 0.33: accuracy 0.9760, precision 0.7419,
-recall 0.4510, F1 0.5610, ROC-AUC 0.9665 (tn 1441, fp 8, fn 28, tp 23). At the
-conventional 0.5 the same model gives accuracy 0.9767, precision 0.8333,
-recall 0.3922, F1 0.5333.
+- **Leakage control.** `UDI`, `Product ID` and the failure-mode labels are
+  excluded; the encoder/scaler are fitted on the training split only; RNN windows
+  are built inside each split so no window crosses a boundary.
+- **Two-phase ANN workflow.** Development never reads the test split; the test
+  set is scored once, after model and threshold selection are frozen.
+- **Selection.** Validation F1 of the failure class, then recall, accuracy,
+  validation loss and parameter count. The accuracy-leading model is reported
+  alongside.
+- **Threshold.** 91 candidates in [0.05, 0.95] scored on validation predictions;
+  the winner is persisted and reused by inference and evaluation.
+- **RNN fairness.** The prescribed window experiment is preserved; a second
+  analysis scores all windows on the same 756 test targets.
+- **Units.** MAE is reported in normalised units *and* in °C, never conflated.
 
-**ANN — imbalance study.** `none` (validation F1 0.6531) beat `class_weight`
-(0.6190) and `random_oversampling` (0.5797), so augmentation was not applied;
-the evidence is documented rather than assumed.
+## 8. Key verified results
 
-**RNN — comparison at window 48** (`results/rnn/model_comparison.csv`):
+**ANN — selection (validation only)**
+
+MEDIUM, lr 0.01, 2,689 parameters, strategy `none`, 40 epochs;
+validation F1 **0.6742**, recall 0.5882, accuracy 0.9807. The accuracy-leading
+rule picks the same configuration on this grid; both are reported.
+
+**ANN — imbalance study**
+
+`none` 0.6531 > `class_weight` 0.6190 > `random_oversampling` 0.5797 (validation
+F1). Augmentation was evaluated and **not applied** on that evidence.
+
+**ANN — threshold and final test**
+
+Threshold **0.33** (validation F1 0.6742 → 0.7010).
+
+| Threshold | Accuracy | Precision (1) | Recall (1) | F1 (1) | ROC-AUC | Confusion matrix |
+|---|---:|---:|---:|---:|---:|---|
+| **0.33** (operational) | 0.9760 | 0.7419 | 0.4510 | 0.5610 | 0.9665 | tn 1441, fp 8, fn 28, tp 23 |
+| 0.50 (comparability) | 0.9767 | 0.8333 | 0.3922 | 0.5333 | 0.9665 | tn 1445, fp 4, fn 31, tp 20 |
+
+> **Read this honestly.** Accuracy 0.9760 is a consequence of a 3.4 % failure
+> rate, not proof of good detection: the model catches 23 of 51 failures and
+> **misses 28**. The threshold change improves recall and F1 on the identical
+> model, but the system is a study, not a maintenance authority.
+
+**RNN — window 48**
 
 | Model | Parameters | Test MAE (normalised) | Test MAE (°C) |
 |---|---:|---:|---:|
@@ -247,51 +165,269 @@ the evidence is documented rather than assumed.
 | SimpleRNN | 1,121 | 0.12608 | 0.5551 |
 | LSTM | 4,385 | **0.11869** | **0.5226** |
 
-**RNN — window experiments.** Prescribed evaluation: best at 48 for both models
-(MLP 0.12921, LSTM 0.11869); 6 degrades to ≈0.1466, 144 does not improve
-(0.12125). The additional common-target analysis (identical 756 test targets
-for every window) reproduces the same ordering: window 6 → 0.14757 (LSTM),
-48 → 0.11957, 144 → 0.12125.
+<details>
+<summary><strong>RNN — window conversion and common-target analysis</strong></summary>
+
+| Window (history) | Test targets | Naive | MLP | LSTM | Common targets | MLP (common) | LSTM (common) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 6 (1 h) | 894 | 0.16323 | 0.14649 | 0.14659 | 756 | 0.14796 | 0.14757 |
+| 48 (8 h) | 852 | 0.16498 | 0.12921 | **0.11869** | 756 | 0.13022 | **0.11957** |
+| 144 (24 h) | 756 | 0.16536 | 0.14341 | 0.12125 | 756 | 0.14341 | 0.12125 |
+
+Normalised MAE. Window 48 wins in both analyses, so the conclusion does not
+depend on which test samples each window happened to reach.
+
+</details>
+
+Full tables, threshold trace and per-epoch data:
+[`docs/EXPERIMENTAL_RESULTS.md`](docs/EXPERIMENTAL_RESULTS.md) and
+[`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md).
+
+## 9. Project structure
+
+```
+Smart-Factory-AI/
+├── config.yaml                  # seeds, splits, architectures, learning rates, windows
+├── requirements.txt
+├── Projet_IA_Sujet (2).pdf      # assignment specification
+├── data/
+│   ├── raw/                     # ai4i2020.csv (unmodified) + archive
+│   ├── processed/ann_splits/    # exact train / val / test membership
+│   └── generated/               # temperature_series.csv
+├── notebooks/                   # 01–06, executed with outputs
+├── src/
+│   ├── config.py                # paths, YAML config, seeding, JSON IO
+│   ├── data/                    # load_ann_data.py, temperature.py
+│   ├── preprocessing/           # ann_preprocessing.py, rnn_preprocessing.py
+│   ├── ann/                     # models, train, experiments, threshold, evaluate
+│   ├── rnn/                     # models, train, experiments
+│   └── evaluation/              # metrics.py, plots.py
+├── scripts/                     # pipeline runners, doc generator, verifier, notebook builder
+├── models/{ann,rnn}/            # .keras models + JSON/joblib metadata
+├── results/{ann,rnn}/           # CSV/JSON tables, figures, logs, historical archive
+├── tests/                       # 80 automated tests
+└── docs/                        # full documentation set
+```
+
+Notebooks contain no training logic — they import `src/` modules, so a notebook
+figure is the same result the command-line pipeline produces.
+
+## 10. Installation
+
+Requires **Python 3.11–3.14** (developed and verified on 3.14.3, Windows).
+
+```bash
+git clone https://github.com/AnouerChouikhgithub/Smart-Factory-AI.git
+cd Smart-Factory-AI
+py -3 -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+```
+
+Linux/macOS:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Dependencies are declared with lower bounds in `requirements.txt`; the exact
+versions used are recorded in `results/experiment_manifest.json`.
+
+## 11. Environment setup
+
+Register the Jupyter kernel (needed only to run the notebooks):
+
+```bash
+.venv/Scripts/python.exe -m ipykernel install --user --name smartfactory-ai --display-name "Smart Factory AI"
+```
+
+| Item | Verified value |
+|---|---|
+| Python | 3.14.3 |
+| TensorFlow / Keras | 2.22.0 / 3.16.0 |
+| scikit-learn | 1.9.1 |
+| pandas / NumPy | 3.1.2 / 2.5.5 |
+| Seed | 42 |
+
+No GPU is required; the full study runs on CPU in minutes.
+
+## 12. Dataset preparation
+
+```bash
+# ANN — downloads and extracts the UCI archive on first use
+.venv/Scripts/python.exe -c "from src.data.load_ann_data import download_dataset; download_dataset()"
+
+# ANN — force a fresh download
+.venv/Scripts/python.exe -c "from src.data.load_ann_data import download_dataset; download_dataset(force=True)"
+
+# RNN — regenerate the synthetic series (also done by the RNN pipeline)
+.venv/Scripts/python.exe -c "from src.data.temperature import generate_and_save; generate_and_save()"
+```
+
+The ANN dataset lands in `data/raw/ai4i2020.csv` (10,000 × 14, unmodified); the
+RNN series in `data/generated/temperature_series.csv` (6,000 points). No path is
+hardcoded — everything resolves from the repository root.
+
+## 13. Running the pipelines
+
+```bash
+# Part 1 — ANN: Phase 1 (imbalance, 9 validation-only runs, selection, threshold)
+#               then Phase 2 (retrain, one test evaluation, figures, persistence)
+.venv/Scripts/python.exe scripts/run_ann_pipeline.py
+
+# Part 2 — RNN: generation, comparison, window experiments, common-target analysis
+.venv/Scripts/python.exe scripts/run_rnn_pipeline.py
+
+# Phase 2 only, when the nine experiments are already done
+.venv/Scripts/python.exe scripts/finalize_ann.py
+```
+
+Both pipelines are deterministic (seed 42) and regenerate everything under
+`results/` and `models/`.
+
+**Notebooks** (optional — rebuild then execute):
+
+```bash
+.venv/Scripts/python.exe scripts/build_notebooks.py
+.venv/Scripts/python.exe -m nbconvert --to notebook --execute --inplace \
+    --ExecutePreprocessor.timeout=3600 \
+    --ExecutePreprocessor.kernel_name=smartfactory-ai notebooks/*.ipynb
+```
+
+| Notebook | Content |
+|---|---|
+| `01_ANN_Data_Exploration.ipynb` | source, dimensions, types, missing values, duplicates, distributions, correlations, outliers, imbalance |
+| `02_ANN_Training.ipynb` | stratified split, encoder/scaler (train only), imbalance study, `model.summary()` for the three architectures, training, curves |
+| `03_ANN_Experiments.ipynb` | 9 experiments, accuracy vs parameters, validation-F1 selection, threshold, validation-instance demo, final test |
+| `04_RNN_Temperature_Data.ipynb` | generator, chronological split, normalisation, `fenetrer`, shapes, naive baseline |
+| `05_RNN_Training.ipynb` | MLP / SimpleRNN / LSTM training and the required comparison table |
+| `06_RNN_Window_Experiments.ipynb` | windows 6 / 48 / 144 and the common-target analysis |
+
+## 14. Running the tests
+
+```bash
+.venv/Scripts/python.exe -m pytest tests -q
+```
+
+Covers data integrity (10,000 × 14, 339 failures, leakage-free features),
+preprocessing (scaler fitted on train only, resampling training-only), ANN
+behaviour and serialisation, validation-only selection and threshold policy, RNN
+generation/splitting/windowing, common-target alignment, and consistency between
+tables, metadata and documentation. Last run: **80 passed** — see
+`results/TEST_RESULTS.txt`.
+
+## 15. Regenerating reports and figures
+
+```bash
+.venv/Scripts/python.exe scripts/generate_docs.py
+```
+
+Rewrites every result table inside the `AUTOGEN` markers of
+`docs/TECHNICAL_DOCUMENTATION.md` and `docs/EXPERIMENTAL_RESULTS.md` from the
+CSV/JSON artifacts, and rewrites `results/experiment_manifest.json` (seed,
+configuration, software versions, artifact paths). Figures are regenerated by the
+pipelines themselves.
+
+## 16. Artifact verification
+
+```bash
+.venv/Scripts/python.exe scripts/verify_artifacts.py
+```
+
+Reloads the saved ANN (with its preprocessing) and every RNN model, recomputes
+their metrics from the persisted splits/series at the recorded threshold, checks
+the metadata is complete and that the threshold was validation-selected. Last
+run: **ALL ARTIFACTS VERIFIED** (exit 0, max deviation 7.5e-09) — see
+`results/ARTIFACT_VERIFICATION.txt`.
+
+## 17. Known limitations
+
+- **Single seed (42).** Deterministic within a seed; no across-seed confidence
+  intervals.
+- **ANN recall is the weak point.** 28 of 51 test failures are missed; accuracy
+  0.9760 is dominated by the class balance.
+- **No cost-weighted threshold.** F1 was used because no plant cost ratio was
+  available.
+- **No calibration analysis** (reliability/Brier) and no failure-mode breakdown.
+- **The RNN series is synthetic** — stationary Gaussian noise, no drift or
+  missing samples, so its MAE does not transfer to real sensor data.
+- **The naive baseline is strong**, which makes the networks' absolute gains
+  modest.
+- **Common-target analysis drops the 96 earliest test targets** to keep
+  chronology intact.
+
+Full discussion: [`docs/LIMITATIONS_AND_FUTURE_WORK.md`](docs/LIMITATIONS_AND_FUTURE_WORK.md).
+The project is **not** ready for industrial deployment.
+
+## 18. Future improvements
+
+1. Multi-seed runs with mean ± std, and bootstrap intervals on the test metrics.
+2. Cost-weighted threshold selection once a false-alarm / missed-failure cost
+   ratio exists.
+3. Probability calibration (reliability curve, Brier score, temperature scaling).
+4. Per-failure-mode recall analysis (evaluation only — never as input).
+5. Validation on a plant's own historical data before any operational claim.
+6. CI that runs the test suite and the artifact check on every push.
+
+## 19. References
+
+- Matzka, S. (2020). *AI4I 2020 Predictive Maintenance Dataset* [Data set].
+  UCI Machine Learning Repository. <https://doi.org/10.24432/C5HS5C>
+- UCI Machine Learning Repository, dataset 601 —
+  <https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset>
+- Hochreiter, S., & Schmidhuber, J. (1997). Long Short-Term Memory.
+  *Neural Computation*, 9(8), 1735–1780.
+- Rumelhart, D. E., Hinton, G. E., & Williams, R. J. (1986). Learning
+  representations by back-propagating errors. *Nature*, 323, 533–536.
+- Kingma, D. P., & Ba, J. (2015). Adam: A Method for Stochastic Optimization.
+  *ICLR*.
+- Pedregosa, F. et al. (2011). Scikit-learn: Machine Learning in Python.
+  *JMLR*, 12, 2825–2830.
+- Abadi, M. et al. (2016). TensorFlow: A System for Large-Scale Machine
+  Learning. *OSDI*.
+- Assignment specification: `Projet_IA_Sujet (2).pdf` (in this repository).
 
 ---
+
+## Documentation index
+
+| Document | Purpose |
+|---|---|
+| [`docs/PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) | what the project is, why, and how to read it |
+| [`docs/METHODOLOGY.md`](docs/METHODOLOGY.md) | the reasoning behind every methodological decision |
+| [`docs/DATASETS.md`](docs/DATASETS.md) | provenance, schema, cleaning, splits, generator |
+| [`docs/ANN_DOCUMENTATION.md`](docs/ANN_DOCUMENTATION.md) | the predictive-maintenance module |
+| [`docs/RNN_DOCUMENTATION.md`](docs/RNN_DOCUMENTATION.md) | the temperature-forecasting module |
+| [`docs/EXPERIMENTAL_RESULTS.md`](docs/EXPERIMENTAL_RESULTS.md) | measured results and the artifact map |
+| [`docs/TECHNICAL_DOCUMENTATION.md`](docs/TECHNICAL_DOCUMENTATION.md) | full reference; tables generated from artifacts |
+| [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | exact commands, executed steps, untested steps |
+| [`docs/ACADEMIC_REQUIREMENTS_COMPLIANCE.md`](docs/ACADEMIC_REQUIREMENTS_COMPLIANCE.md) | 25-requirement matrix vs. the assignment |
+| [`docs/SCIENTIFIC_AUDIT_REPORT.md`](docs/SCIENTIFIC_AUDIT_REPORT.md) | methodological corrections and before/after |
+| [`docs/FINAL_PROJECT_AUDIT.md`](docs/FINAL_PROJECT_AUDIT.md) | final verification, defects fixed, open items |
+| [`docs/LIMITATIONS_AND_FUTURE_WORK.md`](docs/LIMITATIONS_AND_FUTURE_WORK.md) | limitations and next steps |
+| [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) | per-stage implementation status and resolved errors |
 
 ## Implementation status
 
 | Deliverable | Status |
 |---|---|
-| Clean, documented architecture | ✅ done |
-| Genuine AI4I dataset acquired and explored | ✅ done (10,000 × 14) |
-| ANN preprocessing pipeline | ✅ done (stratified 70/15/15, train-only fit) |
-| Imbalance analysis + augmentation justification | ✅ done (3 strategies, evidence-based decision) |
-| Three ANN architectures | ✅ done (161 / 2,689 / 11,521 params) |
-| Nine ANN experiments executed (validation only) | ✅ done |
-| Validation accuracy vs parameters plot | ✅ done |
-| Model selection on validation F1 + accuracy-leader comparison | ✅ done (MEDIUM, lr 0.01, val F1 0.6742) |
-| Validation-based decision threshold | ✅ done (0.33) |
-| Validation-instance prediction from a real sample | ✅ done (UDI 5062, p=0.9760, pred Failure) |
-| Final ANN test evaluation (single, after selection) | ✅ done (recall 0.4510, F1 0.5610) |
-| Exact professor-provided RNN data | ✅ done (tested for exact equality) |
-| Chronological 70/15/15 split | ✅ done (4200 / 900 / 900) |
-| Training-only normalisation | ✅ done (mu 22.0530, sigma 4.4029) |
-| Sliding-window function implemented and tested | ✅ done |
-| Naive baseline evaluated | ✅ done (0.16498) |
-| MLP, SimpleRNN, LSTM | ✅ done |
-| Parameter counts and test-MAE comparison | ✅ done |
-| Window experiments 6 / 48 / 144 (prescribed) | ✅ done |
-| Common-test-target fairness analysis | ✅ done (756 identical targets) |
-| ANN and RNN models saved and reloadable | ✅ done (reload tests pass) |
-| Automated tests executed | ✅ done (80 passed) |
-| README, technical documentation and audit report | ✅ done (tables generated from artifacts) |
+| Genuine AI4I dataset acquired and explored | ✅ 10,000 × 14, 339 failures, 0 missing, 0 duplicates |
+| ANN preprocessing | ✅ stratified 70/15/15, encoder/scaler fitted on train only |
+| Imbalance analysis + augmentation justification | ✅ 3 strategies compared, `none` selected on validation F1 |
+| Three architectures / three learning rates / nine runs | ✅ 161 / 2,689 / 11,521 parameters, no test access |
+| Validation accuracy vs parameters | ✅ table + `09_params_vs_val_accuracy.png` |
+| Validation-F1 selection + accuracy-leader comparison | ✅ MEDIUM, lr 0.01, val F1 0.6742 |
+| Validation-based threshold | ✅ 0.33 |
+| Validation-instance demonstration | ✅ UDI 5062, P(failure) 0.9760 |
+| Single final test evaluation | ✅ recall 0.4510, F1 0.5610, 23/51 failures caught |
+| Exact assignment RNN generator | ✅ tested for exact equality |
+| Chronological 70/15/15 + training-only normalisation | ✅ 4,200/900/900, μ 22.0530, σ 4.4029 |
+| `fenetrer` completed and tested | ✅ |
+| Naive baseline + MLP + SimpleRNN + LSTM | ✅ 0.16498 / 0.12921 / 0.12608 / 0.11869 |
+| Window experiments 6 / 48 / 144 | ✅ prescribed + common-target analysis |
+| Models persisted and reloadable | ✅ verified by tests and `verify_artifacts.py` |
+| Automated tests | ✅ 80 passed |
+| Documentation generated from artifacts | ✅ `scripts/generate_docs.py` |
 
-**Execution logs** (kept as evidence):
-`results/logs/ann_pipeline_corrected.log`,
-`results/logs/rnn_pipeline_corrected.log`,
-`results/logs/notebooks_execution.log`, `results/logs/pip_install.log`.
-Earlier logs are kept alongside them.
-
-**Out of scope and deliberately not started:** presentation slides, Streamlit
-dashboard, MQTT/ESP32 hardware, any frontend or extra models.
-
-**Not executed / not claimed:** no experiments were skipped, and no result in
-this repository was estimated by hand. Every table value comes from an executed
-script and can be regenerated with the commands above.
+**Deliberately out of scope:** presentation slides, dashboards/frontends,
+MQTT/ESP32 hardware, deployment infrastructure, extra models.

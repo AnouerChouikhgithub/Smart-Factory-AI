@@ -433,6 +433,13 @@ display(Image(filename=str(DIRS["figures_rnn"] / "02_first_week_zoom.png")))"""
             "sous-ensemble : aucune fenêtre ne contient d'observation d'un autre sous-ensemble "
             "et aucune cible ne franchit une frontière (chaque split perd `fenetre` échantillons)."
         ),
+        md(
+            "**Conclusion.** La série est reproduite à l'identique (6 000 mesures, graine 42), "
+            "le découpage est strictement chronologique (4 200 / 900 / 900) et la "
+            "normalisation n'utilise que les statistiques du train (mu = 22,0530 ; "
+            "sigma = 4,4029). Les fenêtres de 48 mesures donnent 4 152 / 852 / 852 "
+            "échantillons et la baseline naïve sert de référence pour le notebook 05."
+        ),
     ],
 )
 save(nb4, "04_RNN_Temperature_Data.ipynb")
@@ -554,6 +561,13 @@ common[["window", "model", "parameters", "test_mae", "test_mae_celsius", "n_test
         ),
         code(
             """display(Image(filename=str(DIRS["figures_rnn"] / "09_common_target_window_experiments.png")))"""
+        ),
+        md(
+            "**Conclusion.** La fenêtre de 48 mesures (8 h) reste la meilleure pour le MLP "
+            "et le LSTM, devant 144 puis 6 mesures. L'analyse à cibles communes confirme "
+            "ce classement sur des horodatages identiques, ce qui montre que la conclusion "
+            "ne dépend pas du nombre de prédictions propre à chaque fenêtre. L'expérience "
+            "prescrite (§1–3) reste la référence ; §4 est une analyse supplémentaire."
         ),
     ],
 )

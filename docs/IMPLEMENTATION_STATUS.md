@@ -127,6 +127,21 @@ by `scripts/generate_docs.py`._
 
 ---
 
+## Finalisation pass — documentation sprint (2026-12-07)
+
+| Task | Status | Evidence |
+|---|---|---|
+| Independent re-verification of the audit claims | ✅ | [`FINAL_PROJECT_AUDIT.md`](FINAL_PROJECT_AUDIT.md) §2 |
+| Academic requirement matrix (25 requirements) | ✅ | [`ACADEMIC_REQUIREMENTS_COMPLIANCE.md`](ACADEMIC_REQUIREMENTS_COMPLIANCE.md) — 25 PASS |
+| Documentation set (overview, methodology, datasets, ANN, RNN, results, reproducibility, limitations) | ✅ | `docs/*.md` |
+| README rewritten as a full entry point | ✅ | [`../README.md`](../README.md) |
+| Stale series statistics in §10 corrected | ✅ | dataset artifact values 13.1686 / 31.0375 / 22.0348 / 4.4107 |
+| `calculate_test` default hardened to `False` | ✅ | `src/ann/train.py` |
+| Conclusions added to notebooks 04 and 06 | ✅ | notebooks + `scripts/build_notebooks.py` |
+| Headline results generated from artifacts | ✅ | `scripts/generate_docs.py` → `docs/EXPERIMENTAL_RESULTS.md` |
+| Tests / artifact verification re-run | ✅ | 80 passed; ALL ARTIFACTS VERIFIED (max delta 7.5e-09) |
+| Clean-venv install and full pipeline re-execution | ⚠️ not performed | see [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) §6 |
+
 ## Deliberately out of scope (not started)
 
 Presentation/slides, Streamlit dashboard, MQTT/ESP32/hardware, frontends,
