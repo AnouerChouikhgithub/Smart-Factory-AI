@@ -1,17 +1,19 @@
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796657025.875567   20776 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796661642.034377   10844 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1796657028.621040   20776 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796661644.499037   10844 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1796661645.660946   10844 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
 
 ANN artifact verification
-I0000 00:00:1796657029.914783   20776 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
-To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
-  [OK ] ANN test accuracy                      recorded=0.976667 reloaded=0.976667 delta=0.00e+00
-  [OK ] ANN test precision                     recorded=0.833333 reloaded=0.833333 delta=0.00e+00
-  [OK ] ANN test recall                        recorded=0.392157 reloaded=0.392157 delta=0.00e+00
-  [OK ] ANN test f1                            recorded=0.533333 reloaded=0.533333 delta=0.00e+00
+  [OK ] threshold recorded in metadata and summary: 0.33
+  [OK ] ANN test accuracy                      recorded=0.976000 reloaded=0.976000 delta=0.00e+00
+  [OK ] ANN test precision                     recorded=0.741935 reloaded=0.741935 delta=0.00e+00
+  [OK ] ANN test recall                        recorded=0.450980 reloaded=0.450980 delta=0.00e+00
+  [OK ] ANN test f1                            recorded=0.560976 reloaded=0.560976 delta=0.00e+00
   [OK ] ANN test roc_auc                       recorded=0.966495 reloaded=0.966495 delta=0.00e+00
   params recorded=2689, model=2689
+  [OK ] ANN metadata contains selection, threshold, features, preprocessing, seed
 
 RNN artifact verification
   [OK ] MLP test MAE (w48)                     recorded=0.129206 reloaded=0.129206 delta=3.01e-09
@@ -19,5 +21,16 @@ RNN artifact verification
   [OK ] LSTM test MAE (w48)                    recorded=0.118691 reloaded=0.118691 delta=1.38e-09
   [OK ] normalisation mean                     recorded=22.052999 reloaded=22.052999 delta=0.00e+00
   [OK ] normalisation std                      recorded=4.402924 reloaded=4.402924 delta=0.00e+00
+  [OK ] MLP MAE (Celsius)                      recorded=0.568886 reloaded=0.568886 delta=0.00e+00
+  [OK ] SimpleRNN MAE (Celsius)                recorded=0.555103 reloaded=0.555103 delta=0.00e+00
+  [OK ] LSTM MAE (Celsius)                     recorded=0.522586 reloaded=0.522586 delta=0.00e+00
+
+RNN common-target artifact verification
+  [OK ] MLP common-target MAE (w6)             recorded=0.147959 reloaded=0.147959 delta=5.81e-09
+  [OK ] LSTM common-target MAE (w6)            recorded=0.147571 reloaded=0.147571 delta=7.47e-09
+  [OK ] MLP common-target MAE (w48)            recorded=0.130218 reloaded=0.130218 delta=5.15e-09
+  [OK ] LSTM common-target MAE (w48)           recorded=0.119570 reloaded=0.119570 delta=5.20e-09
+  [OK ] MLP common-target MAE (w144)           recorded=0.143410 reloaded=0.143410 delta=3.05e-09
+  [OK ] LSTM common-target MAE (w144)          recorded=0.121247 reloaded=0.121247 delta=2.07e-09
 
 RESULT: ALL ARTIFACTS VERIFIED

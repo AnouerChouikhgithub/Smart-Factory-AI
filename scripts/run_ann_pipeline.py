@@ -6,7 +6,8 @@ Usage
 
 Produces:
 * data/processed/ann_splits/{train,val,test}.csv
-* results/ann/ann_experiments.csv            (9 experiments)
+* results/ann/ann_experiments.csv            (9 experiments, validation only)
+* results/ann/threshold_optimization.{csv,json} (validation-only threshold)
 * results/ann/imbalance_strategy*.{csv,json}
 * results/ann/tables/*.csv                   (report-ready tables)
 * results/ann/figures/*.png
@@ -64,10 +65,10 @@ def main() -> None:
     ensure_dirs()
     set_global_seeds(SEED)
 
-    print("[1/7] Acquiring the official AI4I 2020 dataset ...")
+    print("[1/8] Acquiring the official AI4I 2020 dataset ...")
     raw = download_dataset()
 
-    print("[2/7] Exploratory data analysis and figures ...")
+    print("[2/8] Exploratory data analysis and figures ...")
     overview = dataset_overview(raw)
     save_json(overview, DIRS["results_ann"] / "dataset_overview.json")
 
@@ -84,32 +85,46 @@ def main() -> None:
     save_json(cleaning_report, DIRS["results_ann"] / "cleaning_report.json")
     print(f"      cleaning: {cleaning_report}")
 
-    print("[3/7] Stratified 70/15/15 split + train-only preprocessing ...")
+    print("[3/8] Stratified 70/15/15 split + train-only preprocessing ...")
     splits = split_dataset(cleaned, seed=SEED)
     save_splits(splits, DIRS["data_processed"] / "ann_splits")
     prepared = prepare(splits)
     save_json(prepared.describe(), DIRS["results_ann"] / "splits_overview.json")
     print(f"      input dimension after encoding: {prepared.input_dim}")
 
-    print("[4/7] Imbalance study (none / class_weight / random_oversampling) ...")
+    print("[4/8] Imbalance study (none / class_weight / random_oversampling) ...")
     imbalance = run_imbalance_study(prepared, seed=SEED)
     strategy = imbalance["selected_strategy"]
     print(f"      selected strategy (validation only): {strategy}")
 
-    print("[5/7] Running 3 architectures x 3 learning rates = 9 experiments ...")
-    experiments = run_learning_rate_grid(prepared, strategy=strategy, seed=SEED)
+    print("[5/8] Running 3 architectures x 3 learning rates = 9 experiments "
+          "(validation only, no test access) ...")
+    experiments = run_learning_rate_grid(
+        prepared, strategy=strategy, seed=SEED, calculate_test=False
+    )
     tables_dir = DIRS["results_ann"] / "tables"
     tables_dir.mkdir(parents=True, exist_ok=True)
     report = format_comparison_table(experiments)
     report.to_csv(tables_dir / "ann_experiment_summary.csv", index=False)
     print(report.to_string(index=False))
 
-    print("[6/7] Selecting best model on validation metrics ...")
+    print("[6/8] Selecting the operational model on validation metrics "
+          f"({CFG['ann']['selection']['primary_metric']}) ...")
     best = select_best(experiments)
-    print(f"      best = {best}")
     save_json(best, DIRS["results_ann"] / "selected_model.json")
+    print(
+        f"      selected  = {best['architecture']} / lr={best['learning_rate']} "
+        f"/ val F1={best['val_f1']:.4f} / val acc={best['val_accuracy']:.4f}"
+    )
+    accurate = best["accuracy_leading"]
+    print(
+        f"      accuracy-leader = {accurate['architecture']} / lr={accurate['learning_rate']} "
+        f"/ val acc={accurate['val_accuracy']:.4f} / val F1={accurate['val_f1']:.4f}"
+    )
 
-    print("[7/7] Final test evaluation, demonstration and persistence ...")
+    print("[7/8] Phase 2: retrain selected model, choose the threshold on "
+          "validation predictions ...")
+    print("[8/8] Phase 2: single final test evaluation, demonstration, persistence ...")
     summary = final_evaluation(prepared, experiments, seed=SEED)
     print(f"      test metrics: {summary['test_metrics']}")
     demo = summary["demonstration"]

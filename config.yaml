@@ -56,6 +56,28 @@ ann:
     # Used only when the comparison cannot be executed (documented fallback).
     fallback_strategy: class_weight
 
+  # ---------------------------------------------------------------------
+  # Operational model selection (validation only, never the test set).
+  # Accuracy is reported for the academic comparison but is NOT the primary
+  # key: with 3.39 % failures it rewards a model that misses most failures.
+  # ---------------------------------------------------------------------
+  selection:
+    primary_metric: val_f1          # F1 of the failure class on validation
+    tie_breakers: [val_recall, val_accuracy, best_val_loss]
+    rationale: >-
+      F1 balances missed failures (false negatives) against false alarms
+      (false positives) at the validation operating point; recall is the
+      secondary key because an undetected failure costs more than an
+      unnecessary inspection. Accuracy and validation loss break remaining
+      ties. Test metrics are never consulted.
+
+  # Decision threshold chosen on validation predictions only.
+  threshold:
+    objective: f1
+    search_min: 0.05
+    search_max: 0.95
+    search_step: 0.01
+
 # -----------------------------------------------------------------------------
 # PART 2 - RNN : IoT temperature forecasting (professor-provided generator)
 # -----------------------------------------------------------------------------
@@ -76,6 +98,9 @@ rnn:
 
   default_window: 48         # 48 * 10 min = 8 hours of history
   window_sizes: [6, 48, 144]
+  # Additional fairness analysis: every window is scored on the SAME test
+  # target timestamps (the ones valid for the longest window).
+  common_target_evaluation: true
 
   epochs: 15
   batch_size: 64

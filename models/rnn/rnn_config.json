@@ -1,25 +1,65 @@
 {
   "window": 48,
+  "mae_unit": "normalized (training-set standard deviations)",
   "normalization": {
     "mean": 22.05299947285679,
     "std": 4.402923779710772,
     "fitted_on": "training split only"
   },
+  "training": {
+    "optimizer": "adam",
+    "loss": "mse",
+    "metrics": [
+      "mae"
+    ],
+    "epochs": 15,
+    "batch_size": 64,
+    "shuffle": true,
+    "validation_data": "chronological validation split"
+  },
   "naive_test_mae": 0.16497695446014404,
+  "naive_test_mae_celsius": 0.7263809558968293,
   "models": {
     "MLP": {
+      "architecture": "MLP",
+      "window": 48,
+      "input_shape": [
+        48,
+        1
+      ],
       "parameters": 3201,
-      "test_mae": 0.1292063772985537,
+      "epochs": 15,
+      "batch_size": 64,
+      "test_mae_normalized": 0.1292063772985537,
+      "test_mae_celsius": 0.5688858310980841,
       "path": "mlp_w48.keras"
     },
     "SimpleRNN": {
+      "architecture": "SimpleRNN",
+      "window": 48,
+      "input_shape": [
+        48,
+        1
+      ],
       "parameters": 1121,
-      "test_mae": 0.12607589648531514,
+      "epochs": 15,
+      "batch_size": 64,
+      "test_mae_normalized": 0.12607589648531514,
+      "test_mae_celsius": 0.5551025626835477,
       "path": "simplernn_w48.keras"
     },
     "LSTM": {
+      "architecture": "LSTM",
+      "window": 48,
+      "input_shape": [
+        48,
+        1
+      ],
       "parameters": 4385,
-      "test_mae": 0.11869068306194676,
+      "epochs": 15,
+      "batch_size": 64,
+      "test_mae_normalized": 0.11869068306194676,
+      "test_mae_celsius": 0.5225860308835599,
       "path": "lstm_w48.keras"
     }
   },

@@ -5,6 +5,7 @@
       "parameters": "-",
       "test_mae": 0.16497695446014404,
       "test_mae_celsius": 0.7263809558968293,
+      "mae_scale": "normalized (training-set standard deviations)",
       "test_rmse": 0.20488488674163818,
       "train_mae": 0.15864251554012299,
       "val_mae": 0.15790067613124847,
@@ -16,10 +17,11 @@
       "parameters": 3201,
       "test_mae": 0.1292063772985537,
       "test_mae_celsius": 0.5688858310980841,
+      "mae_scale": "normalized (training-set standard deviations)",
       "test_rmse": 0.16054769282198908,
       "train_mae": 0.12188826931248192,
       "val_mae": 0.12672390398446978,
-      "training_time_seconds": 3.6,
+      "training_time_seconds": 3.31,
       "epochs": 15
     },
     {
@@ -27,10 +29,11 @@
       "parameters": 1121,
       "test_mae": 0.12607589648531514,
       "test_mae_celsius": 0.5551025626835477,
+      "mae_scale": "normalized (training-set standard deviations)",
       "test_rmse": 0.15894376678348432,
       "train_mae": 0.12144105174431356,
       "val_mae": 0.12235314653915279,
-      "training_time_seconds": 7.42,
+      "training_time_seconds": 6.74,
       "epochs": 15
     },
     {
@@ -38,10 +41,11 @@
       "parameters": 4385,
       "test_mae": 0.11869068306194676,
       "test_mae_celsius": 0.5225860308835599,
+      "mae_scale": "normalized (training-set standard deviations)",
       "test_rmse": 0.14993715447553344,
       "train_mae": 0.11686748068128992,
       "val_mae": 0.11697056400261714,
-      "training_time_seconds": 11.06,
+      "training_time_seconds": 11.08,
       "epochs": 15
     }
   ],

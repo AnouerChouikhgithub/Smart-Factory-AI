@@ -1,0 +1,10 @@
+window,history_hours,model,parameters,test_mae,test_mae_celsius,mae_scale,n_test_samples,target_index_start,target_index_end,training_time_seconds
+6,1.0,Naive,-,0.16535817086696625,0.7280594226796426,normalized (training-set standard deviations),756,5244,5999,0.0
+6,1.0,MLP,513,0.1479585526859703,0.6514502300326478,normalized (training-set standard deviations),756,5244,5999,3.17
+6,1.0,LSTM,4385,0.14757100490313615,0.6497438866838331,normalized (training-set standard deviations),756,5244,5999,6.01
+48,8.0,Naive,-,0.16535817086696625,0.7280594226796426,normalized (training-set standard deviations),756,5244,5999,0.0
+48,8.0,MLP,3201,0.13021834710028968,0.5733414570024966,normalized (training-set standard deviations),756,5244,5999,3.21
+48,8.0,LSTM,4385,0.11956957502400863,0.5264557252031188,normalized (training-set standard deviations),756,5244,5999,11.19
+144,24.0,Naive,-,0.16535817086696625,0.7280594226796426,normalized (training-set standard deviations),756,5244,5999,0.0
+144,24.0,MLP,9345,0.143410059881505,0.6314235629020241,normalized (training-set standard deviations),756,5244,5999,3.67
+144,24.0,LSTM,4385,0.12124650718745278,0.5338391297025089,normalized (training-set standard deviations),756,5244,5999,22.62

@@ -24,7 +24,9 @@ from src.evaluation.plots import (
 )
 from src.preprocessing.rnn_preprocessing import (
     RNNData,
+    build_common_target_data,
     build_rnn_data,
+    common_target_indices,
     describe_windowing,
     naive_forecast_mae,
 )
@@ -64,6 +66,7 @@ def run_model_comparison(
             "parameters": "-",
             "test_mae": mae_naive,
             "test_mae_celsius": _celsius(mae_naive, data),
+            "mae_scale": "normalized (training-set standard deviations)",
             "test_rmse": float(np.sqrt(np.mean((data.X_test[:, -1, 0] - data.y_test) ** 2))),
             "train_mae": float(np.mean(np.abs(data.X_train[:, -1, 0] - data.y_train))),
             "val_mae": float(np.mean(np.abs(data.X_val[:, -1, 0] - data.y_val))),
@@ -88,6 +91,7 @@ def run_model_comparison(
                 "parameters": int(record["n_parameters"]),
                 "test_mae": float(record["test_mae"]),
                 "test_mae_celsius": _celsius(record["test_mae"], data),
+                "mae_scale": "normalized (training-set standard deviations)",
                 "test_rmse": float(record["test_metrics"]["rmse"]),
                 "train_mae": float(record["train_metrics"]["mae"]),
                 "val_mae": float(record["val_metrics"]["mae"]),
@@ -146,16 +150,33 @@ def run_model_comparison(
     save_json(
         {
             "window": data.window,
+            "mae_unit": "normalized (training-set standard deviations)",
             "normalization": {
                 "mean": data.normalization.mean,
                 "std": data.normalization.std,
                 "fitted_on": "training split only",
             },
+            "training": {
+                "optimizer": _RNN["optimizer"],
+                "loss": _RNN["loss"],
+                "metrics": list(_RNN["metrics"]),
+                "epochs": int(_RNN["epochs"]),
+                "batch_size": int(_RNN["batch_size"]),
+                "shuffle": True,
+                "validation_data": "chronological validation split",
+            },
             "naive_test_mae": mae_naive,
+            "naive_test_mae_celsius": _celsius(mae_naive, data),
             "models": {
                 name: {
+                    "architecture": name,
+                    "window": int(data.window),
+                    "input_shape": list(data.input_shape),
                     "parameters": int(rec["n_parameters"]),
-                    "test_mae": float(rec["test_mae"]),
+                    "epochs": int(rec["epochs"]),
+                    "batch_size": int(rec["batch_size"]),
+                    "test_mae_normalized": float(rec["test_mae"]),
+                    "test_mae_celsius": _celsius(rec["test_mae"], data),
                     "path": str((model_dir / f"{name.lower()}_w{data.window}.keras").name),
                 }
                 for name, rec in records.items()
@@ -202,6 +223,8 @@ def run_window_experiments(
                 "parameters": "-",
                 "test_mae": mae_naive,
                 "test_mae_celsius": _celsius(mae_naive, data),
+                "mae_scale": "normalized (training-set standard deviations)",
+                "n_test_samples": int(len(data.y_test)),
                 "training_time_seconds": 0.0,
             }
         )
@@ -217,12 +240,16 @@ def run_window_experiments(
                     "parameters": int(record["n_parameters"]),
                     "test_mae": float(record["test_mae"]),
                     "test_mae_celsius": _celsius(record["test_mae"], data),
+                    "mae_scale": "normalized (training-set standard deviations)",
+                    "n_test_samples": int(len(data.y_test)),
                     "training_time_seconds": round(float(record["training_time_seconds"]), 2),
                 }
             )
             details[f"{model_type}_w{window}"] = {
                 "test_mae": float(record["test_mae"]),
+                "test_mae_celsius": _celsius(record["test_mae"], data),
                 "parameters": int(record["n_parameters"]),
+                "n_test_samples": int(len(data.y_test)),
             }
 
             y_true_c = data.normalization.inverse(data.y_test)
@@ -251,9 +278,127 @@ def run_window_experiments(
             "table": table.to_dict(orient="records"),
             "note": (
                 "Chronological splitting and training-only normalisation are "
-                "unchanged across window sizes; only FENETRE varies."
+                "unchanged across window sizes; only FENETRE varies. Windows "
+                "are generated independently inside each split, so the number "
+                "of test targets (and therefore the target timestamps) differs "
+                "between window sizes. This is the professor-prescribed "
+                "evaluation; see common_target_window_experiments for the "
+                "additional fairness analysis."
             ),
+            "metric_scale": "normalized (training-set standard deviations)",
+            "evaluated_test_targets": {
+                "Naive": {str(w): 900 - int(w) for w in windows},
+                "MLP": {str(w): 900 - int(w) for w in windows},
+                "LSTM": {str(w): 900 - int(w) for w in windows},
+            },
         },
         out_dir / "window_experiments.json",
+    )
+    return table
+
+
+def run_common_target_window_experiments(
+    serie: np.ndarray,
+    windows: Optional[List[int]] = None,
+    seed: int = SEED,
+) -> pd.DataFrame:
+    """Additional fairness analysis: identical test targets for every window.
+
+    The professor-prescribed experiment above evaluates each window size on its
+    own number of test targets (900 - window). That is chronologically valid
+    but makes MAE values not strictly comparable. Here every window size is
+    scored on the *same* set of target timestamps - those the longest window
+    can reach without leaving the test split - while the split boundaries,
+    training-only normalisation, model settings and training windows are
+    unchanged.
+    """
+    windows = list(_RNN["window_sizes"] if windows is None else windows)
+    out_dir = DIRS["results_rnn"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    model_dir = DIRS["models_rnn"]
+    model_dir.mkdir(parents=True, exist_ok=True)
+
+    target_start, target_end = common_target_indices(serie, windows)
+    n_targets = int(target_end - target_start)
+
+    rows: List[Dict[str, object]] = []
+    for window in windows:
+        data = build_common_target_data(serie, int(window), target_start)
+        if len(data.y_test) != n_targets:
+            raise AssertionError(
+                f"Common-target alignment failed for window {window}: "
+                f"{len(data.y_test)} != {n_targets}"
+            )
+        mae_naive = naive_forecast_mae(data.X_test, data.y_test)
+        rows.append(
+            {
+                "window": int(window),
+                "history_hours": round(window * int(_RNN["sampling_minutes"]) / 60, 2),
+                "model": "Naive",
+                "parameters": "-",
+                "test_mae": mae_naive,
+                "test_mae_celsius": _celsius(mae_naive, data),
+                "mae_scale": "normalized (training-set standard deviations)",
+                "n_test_samples": n_targets,
+                "target_index_start": int(target_start),
+                "target_index_end": int(target_end - 1),
+                "training_time_seconds": 0.0,
+            }
+        )
+
+        for model_type in ("MLP", "LSTM"):
+            record = train_series_model(model_type, data, seed=seed)
+            rows.append(
+                {
+                    "window": int(window),
+                    "history_hours": round(window * int(_RNN["sampling_minutes"]) / 60, 2),
+                    "model": model_type,
+                    "parameters": int(record["n_parameters"]),
+                    "test_mae": float(record["test_mae"]),
+                    "test_mae_celsius": _celsius(record["test_mae"], data),
+                    "mae_scale": "normalized (training-set standard deviations)",
+                    "n_test_samples": n_targets,
+                    "target_index_start": int(target_start),
+                    "target_index_end": int(target_end - 1),
+                    "training_time_seconds": round(float(record["training_time_seconds"]), 2),
+                }
+            )
+            record["_model"].save(model_dir / f"{model_type.lower()}_w{window}_commontarget.keras")
+
+    table = pd.DataFrame(rows)
+    table.to_csv(out_dir / "common_target_window_experiments.csv", index=False)
+
+    neural = table[table["model"] != "Naive"]
+    plot_window_experiments(
+        neural, name="09_common_target_window_experiments.png"
+    )
+
+    save_json(
+        {
+            "analysis": "additional fairness analysis (not a replacement of the prescribed experiment)",
+            "windows": windows,
+            "common_target_range": {
+                "start_index": int(target_start),
+                "end_index": int(target_end - 1),
+                "n_samples": n_targets,
+                "rule": (
+                    "test_start + max(window) <= t < N, so every input window "
+                    "lies entirely inside the chronological test split"
+                ),
+            },
+            "n_samples_per_experiment": n_targets,
+            "metric_scale": "normalized (training-set standard deviations)",
+            "normalization": {
+                "mean": float(np.mean(serie[: int(_RNN["train_ratio"] * len(serie))])),
+                "std": float(np.std(serie[: int(_RNN["train_ratio"] * len(serie))])),
+                "fitted_on": "training split only",
+            },
+            "table": table.to_dict(orient="records"),
+            "note": (
+                "Every window size is scored on the same test target timestamps; "
+                "training data, split boundaries and normalisation are unchanged."
+            ),
+        },
+        out_dir / "common_target_window_experiments.json",
     )
     return table

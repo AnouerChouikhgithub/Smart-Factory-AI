@@ -9,6 +9,24 @@
     "Torque [Nm]",
     "Tool wear [min]"
   ],
+  "feature_order": [
+    "Type_H",
+    "Type_L",
+    "Type_M",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "raw_input_columns": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
   "categorical_features": [
     "Type"
   ],
@@ -28,5 +46,9 @@
     "OSF",
     "RNF"
   ],
-  "target": "Machine failure"
+  "target": "Machine failure",
+  "target_encoding": {
+    "0": "No failure",
+    "1": "Failure"
+  }
 }

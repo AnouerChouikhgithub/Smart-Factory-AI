@@ -1,0 +1,141 @@
+{
+  "analysis": "additional fairness analysis (not a replacement of the prescribed experiment)",
+  "windows": [
+    6,
+    48,
+    144
+  ],
+  "common_target_range": {
+    "start_index": 5244,
+    "end_index": 5999,
+    "n_samples": 756,
+    "rule": "test_start + max(window) <= t < N, so every input window lies entirely inside the chronological test split"
+  },
+  "n_samples_per_experiment": 756,
+  "metric_scale": "normalized (training-set standard deviations)",
+  "normalization": {
+    "mean": 22.05299947285679,
+    "std": 4.402923779710772,
+    "fitted_on": "training split only"
+  },
+  "table": [
+    {
+      "window": 6,
+      "history_hours": 1.0,
+      "model": "Naive",
+      "parameters": "-",
+      "test_mae": 0.16535817086696625,
+      "test_mae_celsius": 0.7280594226796426,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 0.0
+    },
+    {
+      "window": 6,
+      "history_hours": 1.0,
+      "model": "MLP",
+      "parameters": 513,
+      "test_mae": 0.1479585526859703,
+      "test_mae_celsius": 0.6514502300326478,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 3.17
+    },
+    {
+      "window": 6,
+      "history_hours": 1.0,
+      "model": "LSTM",
+      "parameters": 4385,
+      "test_mae": 0.14757100490313615,
+      "test_mae_celsius": 0.6497438866838331,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 6.01
+    },
+    {
+      "window": 48,
+      "history_hours": 8.0,
+      "model": "Naive",
+      "parameters": "-",
+      "test_mae": 0.16535817086696625,
+      "test_mae_celsius": 0.7280594226796426,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 0.0
+    },
+    {
+      "window": 48,
+      "history_hours": 8.0,
+      "model": "MLP",
+      "parameters": 3201,
+      "test_mae": 0.13021834710028968,
+      "test_mae_celsius": 0.5733414570024966,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 3.21
+    },
+    {
+      "window": 48,
+      "history_hours": 8.0,
+      "model": "LSTM",
+      "parameters": 4385,
+      "test_mae": 0.11956957502400863,
+      "test_mae_celsius": 0.5264557252031188,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 11.19
+    },
+    {
+      "window": 144,
+      "history_hours": 24.0,
+      "model": "Naive",
+      "parameters": "-",
+      "test_mae": 0.16535817086696625,
+      "test_mae_celsius": 0.7280594226796426,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 0.0
+    },
+    {
+      "window": 144,
+      "history_hours": 24.0,
+      "model": "MLP",
+      "parameters": 9345,
+      "test_mae": 0.143410059881505,
+      "test_mae_celsius": 0.6314235629020241,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 3.67
+    },
+    {
+      "window": 144,
+      "history_hours": 24.0,
+      "model": "LSTM",
+      "parameters": 4385,
+      "test_mae": 0.12124650718745278,
+      "test_mae_celsius": 0.5338391297025089,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "target_index_start": 5244,
+      "target_index_end": 5999,
+      "training_time_seconds": 22.62
+    }
+  ],
+  "note": "Every window size is scored on the same test target timestamps; training data, split boundaries and normalisation are unchanged."
+}

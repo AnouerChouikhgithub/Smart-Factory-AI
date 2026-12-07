@@ -133,6 +133,69 @@ def build_rnn_data(
     )
 
 
+def test_split_bounds(serie: np.ndarray) -> Tuple[int, int]:
+    """Absolute ``[start, end)`` index range of the chronological test split."""
+    n = len(serie)
+    n_train = int(_RNN["train_ratio"] * n)
+    n_val = int(_RNN["val_ratio"] * n)
+    return n_train + n_val, n
+
+
+def common_target_indices(serie: np.ndarray, windows) -> Tuple[int, int]:
+    """Target indices that every requested window size can predict.
+
+    A window of size ``w`` predicting target ``t`` uses observations
+    ``serie[t-w : t]``. Requiring the whole window to stay inside the test
+    split gives ``t >= test_start + w``; intersecting over the window sizes
+    therefore starts at ``test_start + max(windows)``. The result is a single
+    common set of target timestamps, so MAE values become directly
+    comparable across window sizes.
+    """
+    test_start, n = test_split_bounds(serie)
+    start = test_start + int(max(windows))
+    if start >= n:
+        raise ValueError(
+            f"No common target index remains (test_start={test_start}, "
+            f"max_window={max(windows)}, N={n})."
+        )
+    return start, n
+
+
+def common_test_windows(
+    serie: np.ndarray,
+    window: int,
+    target_start: int,
+    normalization: Normalization,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Build test windows that all end on the same target timestamps.
+
+    Every input contains only measurements strictly before its target, all
+    inside the test split; no future observation is used and no window crosses
+    the validation/test boundary.
+    """
+    if target_start - int(window) < 0:
+        raise ValueError("target_start is smaller than the window size.")
+    z = normalization.transform(serie)
+    X = np.stack(
+        [z[t - int(window) : t] for t in range(int(target_start), len(z))]
+    )[..., np.newaxis]
+    y = z[int(target_start) :]
+    return X.astype("float32"), y.astype("float32")
+
+
+def build_common_target_data(
+    serie: np.ndarray, window: int, target_start: int
+) -> RNNData:
+    """Same training/validation data, test windows restricted to common targets."""
+    from dataclasses import replace
+
+    data = build_rnn_data(serie, window=int(window))
+    X_test, y_test = common_test_windows(
+        serie, int(window), int(target_start), data.normalization
+    )
+    return replace(data, X_test=X_test, y_test=y_test)
+
+
 def naive_forecast_mae(X_test: np.ndarray, y_test: np.ndarray) -> float:
     """Naive baseline: next value == last observed value (in normalised space)."""
     return float(np.mean(np.abs(X_test[:, -1, 0] - y_test)))

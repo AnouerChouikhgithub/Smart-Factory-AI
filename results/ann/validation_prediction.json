@@ -38,7 +38,7 @@
   "predicted_label": "Failure",
   "probability_no_failure": 0.02404618263244629,
   "probability_failure": 0.9759538173675537,
-  "decision_threshold": 0.5,
+  "decision_threshold": 0.33,
   "correct": true,
-  "description": "Real validation instance scored by the selected ANN. probabilities and prediction are produced by the trained model."
+  "description": "Real validation instance scored by the selected ANN at the validation-selected decision threshold. Probabilities and the prediction are produced by the trained model."
 }

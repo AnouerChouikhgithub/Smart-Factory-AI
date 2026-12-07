@@ -251,7 +251,13 @@ def plot_probability_distribution(
         mask = y_true == label
         if mask.any():
             ax.hist(y_prob[mask], bins=40, alpha=0.65, color=color, label=f"{text} (n={mask.sum()})")
-    ax.axvline(threshold, color="black", linestyle="--", linewidth=1, label="threshold = 0.5")
+    ax.axvline(
+        threshold,
+        color="black",
+        linestyle="--",
+        linewidth=1,
+        label=f"threshold = {threshold:.2f}",
+    )
     ax.set_xlabel("Predicted failure probability")
     ax.set_ylabel("Count")
     ax.set_title("Predicted probability distribution by true class (test set)")

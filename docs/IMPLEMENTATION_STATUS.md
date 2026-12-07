@@ -1,7 +1,10 @@
 # Implementation Status — Smart Factory AI (ANN + RNN)
 
 _Last verified: 2026-12-07. Every status below corresponds to an executed
-command whose output is present in the repository._
+command whose output is present in the repository. Methodological corrections
+applied during the scientific audit are recorded in
+`docs/SCIENTIFIC_AUDIT_REPORT.md`; result tables are generated from artifacts
+by `scripts/generate_docs.py`._
 
 ## Environment
 
@@ -44,13 +47,15 @@ command whose output is present in the repository._
 | Task | Status | Evidence |
 |---|---|---|
 | Three architectures (SMALL / MEDIUM / LARGE) | ✅ | `src/ann/models.py`, 161 / 2,689 / 11,521 params |
-| 9 experiments (3 architectures × 3 learning rates) | ✅ | `results/ann/ann_experiments.csv` |
-| Comparison table | ✅ | `results/ann/tables/ann_experiment_summary.csv` |
+| 9 experiments (3 architectures × 3 learning rates), validation only | ✅ | `results/ann/ann_experiments.csv` (no `test_*` column) |
+| Comparison table | ✅ | `results/ann/tables/ann_experiment_summary.csv` (generated) |
 | Validation accuracy vs parameters figure | ✅ | `results/ann/figures/09_params_vs_val_accuracy.png` |
-| Model selection on validation only | ✅ | `results/ann/selected_model.json` (MEDIUM, lr 0.01, val acc 0.9807) |
+| Model selection on validation F1 + accuracy-leader comparison | ✅ | `results/ann/selected_model.json` (MEDIUM, lr 0.01, val F1 0.6742) |
+| Validation-based decision threshold (no test access) | ✅ | `results/ann/threshold_optimization.csv` (0.33) |
 | Validation-instance demonstration (real sample) | ✅ | `results/ann/validation_prediction.json` (UDI 5062, truth 1, pred 1, p 0.9760) |
-| Final test evaluation + confusion matrix + ROC | ✅ | `results/ann/final_test_evaluation.txt`, figures 10–12 |
-| Persisted model + preprocessing + config | ✅ | `models/ann/` |
+| Single final test evaluation + confusion matrix + ROC | ✅ | `results/ann/final_test_evaluation.txt` (recall 0.4510, F1 0.5610 at 0.33) |
+| Persisted model + preprocessing + complete metadata | ✅ | `models/ann/` (`training_config.json` holds threshold, criterion, feature order, preprocessing reference) |
+| Archived pre-correction exploratory results (labelled) | ✅ | `results/ann/historical/` |
 
 ## Stage 4 — RNN data
 
@@ -69,17 +74,22 @@ command whose output is present in the repository._
 |---|---|---|
 | MLP / SimpleRNN / LSTM (15 epochs, batch 64) | ✅ | `results/rnn/model_comparison.csv` |
 | Required comparison table | ✅ | Naive 0.16498 · MLP 0.12921 · SimpleRNN 0.12608 · LSTM 0.11869 |
-| Window experiments 6 / 48 / 144 (MLP + LSTM) | ✅ | `results/rnn/window_experiments.csv` |
+| Window experiments 6 / 48 / 144 (MLP + LSTM), prescribed evaluation | ✅ | `results/rnn/window_experiments.csv` (894/852/756 test targets, reported) |
+| Additional fairness analysis on identical test targets | ✅ | `results/rnn/common_target_window_experiments.csv` (756 targets) |
+| Explicit normalised and Celsius MAE | ✅ | `mae_scale` column, `mae_unit` in `models/rnn/rnn_config.json` |
 | Actual-vs-predicted plots per configuration | ✅ | `results/rnn/figures/04*, 05*` |
-| Models persisted | ✅ | `models/rnn/*.keras`, `models/rnn/rnn_config.json` |
+| Models persisted (incl. common-target models) | ✅ | `models/rnn/*.keras`, `models/rnn/rnn_config.json` |
 
 ## Stage 6 — Tests, notebooks, documentation
 
 | Task | Status | Evidence |
 |---|---|---|
-| Automated test suite | ✅ | `tests/` — **56 passed**, `results/TEST_RESULTS.txt` |
-| Six notebooks generated and executed | ✅ | `notebooks/*.ipynb` with outputs (see `logs_notebooks.log`) |
-| Technical documentation | ✅ | `docs/TECHNICAL_DOCUMENTATION.md` |
+| Automated test suite | ✅ | `tests/` — **80 passed**, `results/TEST_RESULTS.txt` |
+| Artifact verification (reload + re-derive + metadata) | ✅ | `results/ARTIFACT_VERIFICATION.txt` — ALL ARTIFACTS VERIFIED |
+| Six notebooks generated and executed | ✅ | `notebooks/*.ipynb` with outputs (see `results/logs/notebooks_execution.log`) |
+| Technical documentation (tables generated from artifacts) | ✅ | `docs/TECHNICAL_DOCUMENTATION.md`, `scripts/generate_docs.py` |
+| Scientific audit report | ✅ | `docs/SCIENTIFIC_AUDIT_REPORT.md` |
+| Provenance manifest | ✅ | `results/experiment_manifest.json` |
 | README (install, data, commands, artifacts, status) | ✅ | `README.md` |
 
 ---
@@ -93,8 +103,27 @@ command whose output is present in the repository._
 | 3 | `TypeError: RocCurveDisplay.from_predictions() got an unexpected keyword argument 'color'` | sklearn API change in the installed version | ROC plotted explicitly from `roc_curve` | `11_roc_curve.png` produced |
 | 4 | `TypeError: unsupported format string passed to function.__format__` | Local `auc` import shadowed the `auc` argument | Imported as `area_under_curve` | Figure regenerated |
 | 5 | `ValueError: could not convert string to float: 'L'` | The demonstration tried to cast the categorical `Type` column to float | Raw values split into `raw_feature_values` (numeric) and `categorical_values` | `validation_prediction.json` written |
-| 6 | 2 failing tests (encoded-column offset, Keras 3 metric objects) | Tests assumed the wrong column offset and that `model.metrics` returns strings | Tests use the last N numerical columns and `model.get_compile_config()` | 56 passed |
-| 7 | 1 failing test (validation mean check) | Per-feature offsets cancelled, making the assertion meaningless | Test now reproduces `transform` by hand from `scaler.mean_`/`scaler.scale_` | 56 passed |
+| 6 | 2 failing tests (encoded-column offset, Keras 3 metric objects) | Tests assumed the wrong column offset and that `model.metrics` returns strings | Tests use the last N numerical columns and `model.get_compile_config()` | passing |
+| 7 | 1 failing test (validation mean check) | Per-feature offsets cancelled, making the assertion meaningless | Test now reproduces `transform` by hand from `scaler.mean_`/`scaler.scale_` | passing |
+| 8 | `ModuleNotFoundError: No module named 'src'` when running `scripts/generate_docs.py` | The new script lacked the project-root `sys.path` insertion used by the other scripts | Added `sys.path.insert(0, ...)` before the `src` imports | Tables generated |
+| 9 | `KeyError: 'val_accuracy_doc'` in `test_results_consistency` | The report table is renamed, so the merge produced no overlapping columns and no suffix | Test now maps report columns to source columns explicitly | 80 passed |
+| 10 | Pytest collected imported helper `test_split_bounds` as a test | The RNN preprocessing helper is named with a `test_` prefix | Imported as `chrono_test_bounds` | Warning gone |
+
+---
+
+## Correction stage — scientific audit (2026-12-07)
+
+| Correction | Status | Evidence |
+|---|---|---|
+| Phase 1 / Phase 2 separation (no candidate sees test) | ✅ | `src/ann/experiments.py`, `results/ann/ann_experiments.csv` |
+| Validation-F1 selection + accuracy-leader reporting | ✅ | `src/ann/experiments.py::select_best`, `results/ann/selected_model.json` |
+| Validation-only threshold optimisation | ✅ | `src/ann/threshold.py`, `results/ann/threshold_optimization.*` |
+| One criterion for imbalance and model selection | ✅ | `src/ann/experiments.py` |
+| Complete model metadata | ✅ | `models/ann/training_config.json` |
+| Common-target RNN comparison (prescribed experiment preserved) | ✅ | `src/preprocessing/rnn_preprocessing.py`, `results/rnn/common_target_*` |
+| Explicit MAE scales | ✅ | `results/rnn/*.csv`, `models/rnn/rnn_config.json` |
+| Generated documentation tables + manifest | ✅ | `scripts/generate_docs.py`, `results/experiment_manifest.json` |
+| Policy tests (selection, threshold, leakage, alignment, consistency) | ✅ | `tests/test_ann_selection.py`, `test_rnn_common.py`, `test_results_consistency.py` |
 
 ---
 

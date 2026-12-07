@@ -5,9 +5,35 @@
     "strategy": "none",
     "n_parameters": 2689,
     "val_accuracy": 0.9806666666666667,
+    "val_precision": 0.7894736842105263,
+    "val_recall": 0.5882352941176471,
+    "val_f1": 0.6741573033707865,
+    "val_roc_auc": 0.9744380844125089,
     "best_val_loss": 0.06559396535158157,
     "epochs_run": 40,
-    "selection_basis": "validation accuracy, then validation loss, then parameter count"
+    "selection_basis": "validation val_f1 (desc), then val_recall, then val_accuracy, then best_val_loss, then parameter count (asc); validation only",
+    "criterion": {
+      "primary_metric": "val_f1",
+      "tie_breakers": [
+        "val_recall",
+        "val_accuracy",
+        "best_val_loss"
+      ],
+      "rationale": "F1 balances missed failures (false negatives) against false alarms (false positives) at the validation operating point; recall is the secondary key because an undetected failure costs more than an unnecessary inspection. Accuracy and validation loss break remaining ties. Test metrics are never consulted."
+    },
+    "accuracy_leading": {
+      "architecture": "MEDIUM",
+      "learning_rate": 0.01,
+      "strategy": "none",
+      "n_parameters": 2689,
+      "val_accuracy": 0.9806666666666667,
+      "val_precision": 0.7894736842105263,
+      "val_recall": 0.5882352941176471,
+      "val_f1": 0.6741573033707865,
+      "val_roc_auc": 0.9744380844125089,
+      "best_val_loss": 0.06559396535158157,
+      "epochs_run": 40
+    }
   },
   "architecture_description": {
     "architecture": "MEDIUM",
@@ -25,6 +51,102 @@
     "loss": "binary_crossentropy"
   },
   "imbalance_strategy": "none",
+  "class_distribution": {
+    "train_original": {
+      "0": 6763,
+      "1": 237
+    },
+    "validation": {
+      "0": 1449,
+      "1": 51
+    },
+    "test": {
+      "0": 1449,
+      "1": 51
+    }
+  },
+  "feature_order": [
+    "Type_H",
+    "Type_L",
+    "Type_M",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "preprocessing": {
+    "pipeline": "sklearn ColumnTransformer",
+    "categorical": "OneHotEncoder(handle_unknown='ignore')",
+    "numerical": "StandardScaler",
+    "fitted_on": "training split only",
+    "artifact": "models\\ann\\preprocessor.joblib",
+    "feature_order": [
+      "Type_H",
+      "Type_L",
+      "Type_M",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "raw_input_columns": [
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ]
+  },
+  "selection": {
+    "criterion": {
+      "primary_metric": "val_f1",
+      "tie_breakers": [
+        "val_recall",
+        "val_accuracy",
+        "best_val_loss"
+      ],
+      "rationale": "F1 balances missed failures (false negatives) against false alarms (false positives) at the validation operating point; recall is the secondary key because an undetected failure costs more than an unnecessary inspection. Accuracy and validation loss break remaining ties. Test metrics are never consulted."
+    },
+    "selection_basis": "validation val_f1 (desc), then val_recall, then val_accuracy, then best_val_loss, then parameter count (asc); validation only",
+    "selected_configuration": {
+      "architecture": "MEDIUM",
+      "learning_rate": 0.01,
+      "strategy": "none",
+      "n_parameters": 2689
+    },
+    "accuracy_leading_configuration": {
+      "architecture": "MEDIUM",
+      "learning_rate": 0.01,
+      "strategy": "none",
+      "n_parameters": 2689,
+      "val_accuracy": 0.9806666666666667,
+      "val_precision": 0.7894736842105263,
+      "val_recall": 0.5882352941176471,
+      "val_f1": 0.6741573033707865,
+      "val_roc_auc": 0.9744380844125089,
+      "best_val_loss": 0.06559396535158157,
+      "epochs_run": 40
+    },
+    "test_set_used_for_selection": false
+  },
+  "decision_threshold": 0.33,
+  "threshold_selection": {
+    "objective": "f1",
+    "rule": "Maximise validation f1 of the failure class; ties are broken by validation recall, then accuracy, then proximity to 0.5. Computed on validation predictions only.",
+    "search_space": {
+      "min": 0.05,
+      "max": 0.95,
+      "step": 0.01,
+      "n_candidates": 91,
+      "n_validation_samples": 1500,
+      "n_validation_failures": 51
+    },
+    "source": "results/ann/threshold_optimization.json",
+    "test_set_used": false
+  },
   "optimizer": "adam",
   "loss": "binary_crossentropy",
   "batch_size": 32,
@@ -35,9 +157,25 @@
     "min_delta": 0.0001
   },
   "epochs_run": 40,
-  "training_time_seconds": 20.96798349999972,
+  "training_time_seconds": 16.72264129999894,
   "seed": 42,
   "test_metrics": {
+    "accuracy": 0.976,
+    "precision": 0.7419354838709677,
+    "recall": 0.45098039215686275,
+    "f1": 0.5609756097560976,
+    "threshold": 0.33,
+    "n": 1500,
+    "n_predicted_positive": 31,
+    "roc_auc": 0.9664948104845803,
+    "confusion_matrix": {
+      "tn": 1441,
+      "fp": 8,
+      "fn": 28,
+      "tp": 23
+    }
+  },
+  "test_metrics_at_0_5": {
     "accuracy": 0.9766666666666667,
     "precision": 0.8333333333333334,
     "recall": 0.39215686274509803,
@@ -55,18 +193,18 @@
   },
   "validation_metrics": {
     "accuracy": 0.9806666666666667,
-    "precision": 0.7894736842105263,
-    "recall": 0.5882352941176471,
-    "f1": 0.6741573033707865,
-    "threshold": 0.5,
+    "precision": 0.7391304347826086,
+    "recall": 0.6666666666666666,
+    "f1": 0.7010309278350515,
+    "threshold": 0.33,
     "n": 1500,
-    "n_predicted_positive": 38,
+    "n_predicted_positive": 46,
     "roc_auc": 0.9744380844125089,
     "confusion_matrix": {
-      "tn": 1441,
-      "fp": 8,
-      "fn": 21,
-      "tp": 30
+      "tn": 1437,
+      "fp": 12,
+      "fn": 17,
+      "tp": 34
     }
   }
 }

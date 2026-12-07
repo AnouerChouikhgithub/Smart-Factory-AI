@@ -10,33 +10,45 @@
     },
     "MLP_w6": {
       "test_mae": 0.14648551188182227,
-      "parameters": 513
+      "test_mae_celsius": 0.64496454364758,
+      "parameters": 513,
+      "n_test_samples": 894
     },
     "LSTM_w6": {
       "test_mae": 0.14659414630356168,
-      "parameters": 4385
+      "test_mae_celsius": 0.6454428527263517,
+      "parameters": 4385,
+      "n_test_samples": 894
     },
     "naive_w48": {
       "test_mae": 0.16497695446014404
     },
     "MLP_w48": {
       "test_mae": 0.1292063772985537,
-      "parameters": 3201
+      "test_mae_celsius": 0.5688858310980841,
+      "parameters": 3201,
+      "n_test_samples": 852
     },
     "LSTM_w48": {
       "test_mae": 0.11869068306194676,
-      "parameters": 4385
+      "test_mae_celsius": 0.5225860308835599,
+      "parameters": 4385,
+      "n_test_samples": 852
     },
     "naive_w144": {
       "test_mae": 0.16535817086696625
     },
     "MLP_w144": {
       "test_mae": 0.143410059881505,
-      "parameters": 9345
+      "test_mae_celsius": 0.6314235629020241,
+      "parameters": 9345,
+      "n_test_samples": 756
     },
     "LSTM_w144": {
       "test_mae": 0.12124650718745278,
-      "parameters": 4385
+      "test_mae_celsius": 0.5338391297025089,
+      "parameters": 4385,
+      "n_test_samples": 756
     }
   },
   "table": [
@@ -47,6 +59,8 @@
       "parameters": "-",
       "test_mae": 0.16322705149650574,
       "test_mae_celsius": 0.7186762665260399,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 894,
       "training_time_seconds": 0.0
     },
     {
@@ -56,7 +70,9 @@
       "parameters": 513,
       "test_mae": 0.14648551188182227,
       "test_mae_celsius": 0.64496454364758,
-      "training_time_seconds": 3.62
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 894,
+      "training_time_seconds": 3.25
     },
     {
       "window": 6,
@@ -65,7 +81,9 @@
       "parameters": 4385,
       "test_mae": 0.14659414630356168,
       "test_mae_celsius": 0.6454428527263517,
-      "training_time_seconds": 6.0
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 894,
+      "training_time_seconds": 5.02
     },
     {
       "window": 48,
@@ -74,6 +92,8 @@
       "parameters": "-",
       "test_mae": 0.16497695446014404,
       "test_mae_celsius": 0.7263809558968293,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 852,
       "training_time_seconds": 0.0
     },
     {
@@ -83,7 +103,9 @@
       "parameters": 3201,
       "test_mae": 0.1292063772985537,
       "test_mae_celsius": 0.5688858310980841,
-      "training_time_seconds": 3.48
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 852,
+      "training_time_seconds": 3.11
     },
     {
       "window": 48,
@@ -92,7 +114,9 @@
       "parameters": 4385,
       "test_mae": 0.11869068306194676,
       "test_mae_celsius": 0.5225860308835599,
-      "training_time_seconds": 11.03
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 852,
+      "training_time_seconds": 10.94
     },
     {
       "window": 144,
@@ -101,6 +125,8 @@
       "parameters": "-",
       "test_mae": 0.16535817086696625,
       "test_mae_celsius": 0.7280594226796426,
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
       "training_time_seconds": 0.0
     },
     {
@@ -110,7 +136,9 @@
       "parameters": 9345,
       "test_mae": 0.143410059881505,
       "test_mae_celsius": 0.6314235629020241,
-      "training_time_seconds": 3.59
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "training_time_seconds": 3.18
     },
     {
       "window": 144,
@@ -119,8 +147,28 @@
       "parameters": 4385,
       "test_mae": 0.12124650718745278,
       "test_mae_celsius": 0.5338391297025089,
-      "training_time_seconds": 27.59
+      "mae_scale": "normalized (training-set standard deviations)",
+      "n_test_samples": 756,
+      "training_time_seconds": 25.31
     }
   ],
-  "note": "Chronological splitting and training-only normalisation are unchanged across window sizes; only FENETRE varies."
+  "note": "Chronological splitting and training-only normalisation are unchanged across window sizes; only FENETRE varies. Windows are generated independently inside each split, so the number of test targets (and therefore the target timestamps) differs between window sizes. This is the professor-prescribed evaluation; see common_target_window_experiments for the additional fairness analysis.",
+  "metric_scale": "normalized (training-set standard deviations)",
+  "evaluated_test_targets": {
+    "Naive": {
+      "6": 894,
+      "48": 852,
+      "144": 756
+    },
+    "MLP": {
+      "6": 894,
+      "48": 852,
+      "144": 756
+    },
+    "LSTM": {
+      "6": 894,
+      "48": 852,
+      "144": 756
+    }
+  }
 }

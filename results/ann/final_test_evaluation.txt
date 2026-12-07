@@ -1,11 +1,21 @@
 Final ANN evaluation - MEDIUM / lr=0.01 / strategy=none
+selection criterion: validation val_f1 (desc), then val_recall, then val_accuracy, then best_val_loss, then parameter count (asc); validation only
+decision threshold (validation-selected): 0.33
 parameters: 2,689
 epochs run: 40 (best epoch 25)
-training time: 20.97 s
+training time: 16.72 s
 
-Test accuracy    : 0.9767
-Test precision(1): 0.8333
-Test recall(1)   : 0.3922
-Test F1(1)       : 0.5333
-Test ROC-AUC     : 0.9664948104845803
-Confusion matrix : {'tn': 1445, 'fp': 4, 'fn': 31, 'tp': 20}
+Test metrics at the selected threshold 0.33
+  Test accuracy    : 0.9760
+  Test precision(1): 0.7419
+  Test recall(1)   : 0.4510
+  Test F1(1)       : 0.5610
+  Test ROC-AUC     : 0.9664948104845803
+  Confusion matrix : {'tn': 1441, 'fp': 8, 'fn': 28, 'tp': 23}
+
+Test metrics at the conventional 0.5 threshold (comparability only)
+  Test accuracy    : 0.9767
+  Test precision(1): 0.8333
+  Test recall(1)   : 0.3922
+  Test F1(1)       : 0.5333
+  Confusion matrix : {'tn': 1445, 'fp': 4, 'fn': 31, 'tp': 20}

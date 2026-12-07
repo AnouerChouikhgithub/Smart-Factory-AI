@@ -1,20 +1,28 @@
 """Experiment orchestration for the ANN part.
 
-Two experiment blocks:
+Three blocks, each with an explicit purpose:
 
-1. ``run_imbalance_study``  - compares "none", "class_weight" and
-   "random_oversampling" (training set only) on the MEDIUM network and selects
-   a strategy **from validation metrics**.
+1. ``run_imbalance_study`` - compares "none", "class_weight" and
+   "random_oversampling" (training split only) on the MEDIUM network and
+   selects a strategy **from validation metrics** (validation F1).
 2. ``run_learning_rate_grid`` - the mandatory 3 architectures x 3 learning
-   rates = 9 experiments using the selected strategy.
+   rates = 9 experiments, evaluated on training + validation data only.
+3. ``select_best`` - operational model selection from validation metrics.
 
-Model selection always uses **validation** metrics; test metrics are reported
-for every configuration because section 4.6 of the specification requires them,
-but they never influence the choice.
+Separation of phases
+--------------------
+Phase 1 (development) produces ``results/ann/ann_experiments.csv`` with
+training and validation metrics only: no candidate ever sees the test set.
+Phase 2 (final evaluation, ``src.ann.evaluate.final_evaluation``) trains the
+selected configuration once, selects the threshold on validation predictions,
+and only then evaluates the test split once.
+
+The historical exploratory table that did contain test metrics for all nine
+candidates is kept, clearly labelled, under
+``results/ann/historical/`` and was not used for the new selection.
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Dict, List
 
 import pandas as pd
@@ -25,6 +33,21 @@ from src.evaluation.plots import plot_class_distribution_before_after, plot_para
 from src.preprocessing.ann_preprocessing import PreparedData
 
 _ANN = CFG["ann"]
+_SELECTION = _ANN.get("selection", {})
+PRIMARY_METRIC = str(_SELECTION.get("primary_metric", "val_f1"))
+TIE_BREAKERS = list(_SELECTION.get("tie_breakers", ["val_recall", "val_accuracy", "best_val_loss"]))
+
+
+def _selection_order(table: pd.DataFrame) -> pd.DataFrame:
+    """Sort a results table with the documented validation-only criterion."""
+    columns = [PRIMARY_METRIC] + TIE_BREAKERS + ["n_parameters"]
+    ascending = []
+    for column in columns:
+        if column == "best_val_loss" or column == "n_parameters":
+            ascending.append(True)
+        else:
+            ascending.append(False)
+    return table.sort_values(by=columns, ascending=ascending)
 
 
 # ---------------------------------------------------------------------------
@@ -34,7 +57,9 @@ def run_imbalance_study(prepared: PreparedData, seed: int = SEED) -> Dict[str, o
     """Compare class-imbalance strategies on the validation set.
 
     All three runs use the MEDIUM architecture with lr = 0.001 so that the
-    only varying factor is the strategy itself.
+    only varying factor is the strategy itself. Selection uses validation F1
+    (then recall, then accuracy) - the same primary criterion as the model
+    grid, so the two decisions cannot contradict each other.
     """
     rows: List[Dict[str, object]] = []
     records: Dict[str, Dict[str, object]] = {}
@@ -94,6 +119,14 @@ def run_imbalance_study(prepared: PreparedData, seed: int = SEED) -> Dict[str, o
         "0": prepared.splits.train["Machine failure"].value_counts().get(0, 0),
         "1": prepared.splits.train["Machine failure"].value_counts().get(1, 0),
     }
+    validation_counts = {
+        "0": prepared.splits.val["Machine failure"].value_counts().get(0, 0),
+        "1": prepared.splits.val["Machine failure"].value_counts().get(1, 0),
+    }
+    test_counts = {
+        "0": prepared.splits.test["Machine failure"].value_counts().get(0, 0),
+        "1": prepared.splits.test["Machine failure"].value_counts().get(1, 0),
+    }
 
     payload = {
         "comparison": table.to_dict(orient="records"),
@@ -103,9 +136,19 @@ def run_imbalance_study(prepared: PreparedData, seed: int = SEED) -> Dict[str, o
             "Test metrics were not computed for this study."
         ),
         "training_class_distribution_before": baseline_counts,
+        "class_distributions": {
+            "train_original": baseline_counts,
+            "train_after_strategy": {
+                str(strategy): record["strategy_details"]["train_distribution_after"]["counts"]
+                for strategy, record in records.items()
+            },
+            "validation_untouched": validation_counts,
+            "test_untouched": test_counts,
+        },
         "note": (
             "Resampling is applied to the training split only; validation and test "
-            "splits are never resampled."
+            "splits are never resampled. Class weights are computed from the "
+            "training labels only."
         ),
     }
     save_json(payload, out_dir / "imbalance_strategy.json")
@@ -113,12 +156,20 @@ def run_imbalance_study(prepared: PreparedData, seed: int = SEED) -> Dict[str, o
 
 
 # ---------------------------------------------------------------------------
-# 2. Learning-rate x architecture grid (9 experiments)
+# 2. Learning-rate x architecture grid (9 experiments, validation only)
 # ---------------------------------------------------------------------------
 def run_learning_rate_grid(
-    prepared: PreparedData, strategy: str, seed: int = SEED
+    prepared: PreparedData,
+    strategy: str,
+    seed: int = SEED,
+    calculate_test: bool = False,
 ) -> pd.DataFrame:
-    """Execute the 9 mandatory experiments and persist the comparison table."""
+    """Execute the 9 mandatory experiments and persist the comparison table.
+
+    ``calculate_test`` defaults to ``False``: during development no candidate
+    is scored on the test split. It exists only so that a deliberate,
+    documented re-evaluation of historical behaviour remains possible.
+    """
     rows: List[Dict[str, object]] = []
     histories: Dict[str, Dict[str, List[float]]] = {}
 
@@ -130,7 +181,7 @@ def run_learning_rate_grid(
                 learning_rate=float(learning_rate),
                 strategy=strategy,
                 seed=seed,
-                calculate_test=True,
+                calculate_test=calculate_test,
             )
             rows.append(flatten_record(record))
             histories[f"{architecture}_lr{learning_rate}"] = record["_history"]
@@ -139,13 +190,9 @@ def run_learning_rate_grid(
 
     out_dir = DIRS["results_ann"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(out_dir / "ann_experiments.csv", index=False)
 
-    # Validation-based ranking with a deterministic tie-break.
-    order = table.sort_values(
-        by=["val_accuracy", "best_val_loss", "n_parameters"],
-        ascending=[False, True, True],
-    ).index
+    # Validation-only ranking with the documented criterion.
+    order = _selection_order(table).index
     ranks = {position: rank for rank, position in enumerate(order, start=1)}
     table["rank_by_validation"] = table.index.map(ranks).astype(int)
     table.to_csv(out_dir / "ann_experiments.csv", index=False)
@@ -158,6 +205,9 @@ def run_learning_rate_grid(
             "n_experiments": int(len(table)),
             "histories": histories,
             "columns": list(table.columns),
+            "test_evaluated_during_development": bool(calculate_test),
+            "selection_metric": PRIMARY_METRIC,
+            "tie_breakers": TIE_BREAKERS,
         },
         out_dir / "ann_histories.json",
     )
@@ -165,37 +215,72 @@ def run_learning_rate_grid(
 
 
 def select_best(table: pd.DataFrame) -> Dict[str, object]:
-    """Pick the best configuration using validation metrics only.
+    """Pick the operational model using validation metrics only.
 
-    Ranking keys, in order: validation accuracy (desc), best validation loss
-    (asc), number of parameters (asc, simplest model wins a tie).
+    Primary key: validation F1 of the failure class (configuration
+    ``ann.selection.primary_metric``). Tie-breakers: validation recall, then
+    validation accuracy, then lowest validation loss, then fewest parameters.
+    The accuracy-leading model is returned alongside so the two selections can
+    be compared explicitly.
     """
-    ordered = table.sort_values(
+    ordered = _selection_order(table).reset_index(drop=True)
+    best = ordered.iloc[0]
+    accuracy_ordered = table.sort_values(
         by=["val_accuracy", "best_val_loss", "n_parameters"],
         ascending=[False, True, True],
     ).reset_index(drop=True)
-    best = ordered.iloc[0]
+    accuracy_best = accuracy_ordered.iloc[0]
+
+    def _describe(row: pd.Series) -> Dict[str, object]:
+        return {
+            "architecture": str(row["architecture"]),
+            "learning_rate": float(row["learning_rate"]),
+            "strategy": str(row["strategy"]),
+            "n_parameters": int(row["n_parameters"]),
+            "val_accuracy": float(row["val_accuracy"]),
+            "val_precision": float(row.get("val_precision", float("nan"))),
+            "val_recall": float(row["val_recall"]),
+            "val_f1": float(row["val_f1"]),
+            "val_roc_auc": float(row.get("val_roc_auc", float("nan"))),
+            "best_val_loss": float(row["best_val_loss"]),
+            "epochs_run": int(row["epochs_run"]),
+        }
+
     return {
-        "architecture": str(best["architecture"]),
-        "learning_rate": float(best["learning_rate"]),
-        "strategy": str(best["strategy"]),
-        "n_parameters": int(best["n_parameters"]),
-        "val_accuracy": float(best["val_accuracy"]),
-        "best_val_loss": float(best["best_val_loss"]),
-        "epochs_run": int(best["epochs_run"]),
-        "selection_basis": "validation accuracy, then validation loss, then parameter count",
+        **_describe(best),
+        "selection_basis": (
+            f"validation {PRIMARY_METRIC} (desc), then "
+            + ", then ".join(TIE_BREAKERS)
+            + ", then parameter count (asc); validation only"
+        ),
+        "criterion": {
+            "primary_metric": PRIMARY_METRIC,
+            "tie_breakers": TIE_BREAKERS,
+            "rationale": _SELECTION.get("rationale", ""),
+        },
+        "accuracy_leading": _describe(accuracy_best),
     }
 
 
 def format_comparison_table(table: pd.DataFrame) -> pd.DataFrame:
-    """Select and rename the report columns required by section 4.6."""
+    """Select and rename the report columns required by section 4.6.
+
+    Test columns are included only when the table was produced by a run that
+    deliberately evaluated the test split; the development table therefore
+    contains training/validation information only.
+    """
     columns = {
         "architecture": "Architecture",
         "learning_rate": "Learning rate",
         "n_parameters": "Parameters",
         "train_accuracy": "Train acc.",
         "val_accuracy": "Val acc.",
+        "val_precision": "Val precision",
+        "val_recall": "Val recall",
+        "val_f1": "Val F1",
+        "val_roc_auc": "Val ROC-AUC",
         "best_val_loss": "Val loss",
+        "epochs_run": "Epochs",
         "test_accuracy": "Test acc.",
         "test_precision": "Test precision",
         "test_recall": "Test recall",
@@ -205,7 +290,8 @@ def format_comparison_table(table: pd.DataFrame) -> pd.DataFrame:
     }
     available = [c for c in columns if c in table.columns]
     report = table[available].rename(columns=columns).copy()
-    report["Train time (s)"] = report["Train time (s)"].round(2)
+    if "Train time (s)" in report.columns:
+        report["Train time (s)"] = report["Train time (s)"].round(2)
     for column in report.columns:
         if report[column].dtype.kind == "f":
             report[column] = report[column].round(4)

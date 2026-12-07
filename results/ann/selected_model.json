@@ -4,7 +4,33 @@
   "strategy": "none",
   "n_parameters": 2689,
   "val_accuracy": 0.9806666666666667,
+  "val_precision": 0.7894736842105263,
+  "val_recall": 0.5882352941176471,
+  "val_f1": 0.6741573033707865,
+  "val_roc_auc": 0.9744380844125089,
   "best_val_loss": 0.06559396535158157,
   "epochs_run": 40,
-  "selection_basis": "validation accuracy, then validation loss, then parameter count"
+  "selection_basis": "validation val_f1 (desc), then val_recall, then val_accuracy, then best_val_loss, then parameter count (asc); validation only",
+  "criterion": {
+    "primary_metric": "val_f1",
+    "tie_breakers": [
+      "val_recall",
+      "val_accuracy",
+      "best_val_loss"
+    ],
+    "rationale": "F1 balances missed failures (false negatives) against false alarms (false positives) at the validation operating point; recall is the secondary key because an undetected failure costs more than an unnecessary inspection. Accuracy and validation loss break remaining ties. Test metrics are never consulted."
+  },
+  "accuracy_leading": {
+    "architecture": "MEDIUM",
+    "learning_rate": 0.01,
+    "strategy": "none",
+    "n_parameters": 2689,
+    "val_accuracy": 0.9806666666666667,
+    "val_precision": 0.7894736842105263,
+    "val_recall": 0.5882352941176471,
+    "val_f1": 0.6741573033707865,
+    "val_roc_auc": 0.9744380844125089,
+    "best_val_loss": 0.06559396535158157,
+    "epochs_run": 40
+  }
 }

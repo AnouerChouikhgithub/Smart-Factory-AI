@@ -137,8 +137,14 @@ def run_experiment(
         "strategy_details": strategy_meta,
     }
 
+    # Probabilities are kept in memory (underscore keys are not flattened into
+    # the CSV) so that threshold selection can reuse them without retraining.
+    record["_prob_train"] = prob_train
+    record["_prob_val"] = prob_val
+
     if calculate_test:
         prob_test = model.predict(prepared.X_test, verbose=0).ravel()
+        record["_prob_test"] = prob_test
         test_metrics = binary_metrics(prepared.y_test, prob_test)
         record["test_metrics"] = test_metrics
         record["test_accuracy"] = test_metrics["accuracy"]
@@ -172,6 +178,10 @@ def flatten_record(record: Dict[str, object]) -> Dict[str, object]:
             flat["train_f1"] = value["f1"]
             continue
         if key == "strategy_details":
+            continue
+        if key == "test_metrics":
+            # The scalar test_* fields below carry the same information in a
+            # column-friendly form; the nested dict is not written to CSV.
             continue
         flat[key] = value
     return flat

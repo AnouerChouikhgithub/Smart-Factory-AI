@@ -246,14 +246,16 @@ p = plot_training_curves(record["_history"],
 display(Image(filename=str(p)))
 pd.DataFrame(record["_history"]).head()"""
         ),
-        md("## 6. Évaluation de validation et de test"),
+        md("## 6. Évaluation de validation (phase de développement)"),
         code(
-            """pd.DataFrame([record["val_metrics"], record["test_metrics"]],
-             index=["Validation", "Test"]).drop(columns=["confusion_matrix"])"""
+            """pd.Series({k: v for k, v in record["val_metrics"].items()
+            if k != "confusion_matrix"}).to_frame("validation")"""
         ),
         md(
-            "Le choix du modèle repose **uniquement** sur la validation ; le test n'est "
-            "consulté qu'après sélection (voir notebook 03 et `results/ann/final_evaluation.json`)."
+            "Le choix du modèle repose **uniquement** sur la validation et aucune métrique de "
+            "test n'est calculée pendant la phase de développement (`calculate_test=False`). "
+            "Le test n'est évalué qu'une seule fois, après sélection du modèle **et** du seuil "
+            "de décision (voir notebook 03 et `results/ann/final_evaluation.json`)."
         ),
     ],
 )
@@ -297,11 +299,20 @@ table"""
             """display(Image(filename=str(DIRS["figures_ann"] / "09_params_vs_val_accuracy.png")))
 display(Image(filename=str(DIRS["figures_ann"] / "13_experiment_heatmap.png")))"""
         ),
-        md("## 4. Sélection du meilleur modèle (validation seulement)"),
+        md(
+            "## 4. Sélection du modèle opérationnel (validation seulement)\n\n"
+            "Critère principal : **F1 de la classe panne sur la validation**, puis rappel, "
+            "puis exactitude, puis perte de validation. L'exactitude seule est inadaptée : "
+            "prédire toujours « pas de panne » donne déjà 96,6 %. Le modèle mené par "
+            "l'exactitude est affiché à côté pour comparaison."
+        ),
         code(
             """best = select_best(experiments)
 save_json(best, DIRS["results_ann"] / "selected_model.json")
-best"""
+pd.DataFrame([
+    {"règle": "F1 validation (retenu)", **{k: best[k] for k in ("architecture", "learning_rate", "val_accuracy", "val_precision", "val_recall", "val_f1")}},
+    {"règle": "exactitude (comparaison)", **{k: best["accuracy_leading"][k] for k in ("architecture", "learning_rate", "val_accuracy", "val_precision", "val_recall", "val_f1")}},
+]).round(4)"""
         ),
         md("## 5. Démonstration sur une instance réelle de validation"),
         code(
@@ -317,25 +328,37 @@ print(f"P(panne) = {demo['probability_failure']:.4f}  |  P(pas de panne) = {demo
 print("Prédiction correcte :", demo["correct"])"""
         ),
         md("## 6. Évaluation finale sur le test"),
+        md(
+            "Le seuil de décision a été choisi **sur les probabilités de validation** "
+            "(F1 maximal), jamais sur le test. Il est relu depuis les métadonnées du modèle "
+            "et appliqué tel quel à l'évaluation finale unique."
+        ),
         code(
             """from src.ann.evaluate import load_saved_model, load_saved_preprocessor
+import json
 model = load_saved_model(); preprocessor = load_saved_preprocessor()
+metadata = json.loads((DIRS["models_ann"] / "training_config.json").read_text(encoding="utf-8"))
+threshold = float(metadata["decision_threshold"])
+print("Seuil retenu (validation) :", threshold)
+print("Métriques de validation au seuil :", metadata["validation_metrics"]["f1"])
 prob_test = model.predict(prepared.X_test, verbose=0).ravel()
 from src.evaluation.metrics import binary_metrics, classification_report_dict
-final = binary_metrics(prepared.y_test, prob_test)
+final = binary_metrics(prepared.y_test, prob_test, threshold=threshold)
 pd.Series({k: v for k, v in final.items() if k != "confusion_matrix"}).to_frame("test")"""
         ),
         code(
-            """pd.DataFrame(classification_report_dict(prepared.y_test, prob_test)).T.round(3)"""
+            """pd.DataFrame(classification_report_dict(prepared.y_test, prob_test, threshold=threshold)).T.round(3)"""
         ),
         code(
             """for name in ("10_confusion_matrix.png", "11_roc_curve.png", "12_probability_distribution.png"):
     display(Image(filename=str(DIRS["figures_ann"] / name)))"""
         ),
         md(
-            "**Lecture.** Le dataset est fortement déséquilibré : la précision sur la classe "
-            "« panne » est structurellement basse alors que le rappel est élevé, ce qui est le "
-            "compromis souhaité pour de la maintenance prédictive (ne pas manquer une panne)."
+            "**Lecture.** Le dataset est fortement déséquilibré : un seuil de 0,5 favorise "
+            "la précision et laisse passer de nombreuses pannes. Le seuil retenu sur la "
+            "validation déplace ce compromis vers le rappel, au prix de quelques fausses "
+            "alertes. Les deux points de fonctionnement sont reportés (seuil retenu et 0,5) "
+            "pour rendre le compromis explicite plutôt que de le masquer."
         ),
     ],
 )
@@ -510,10 +533,27 @@ pivot"""
         display(Image(filename=str(DIRS["figures_rnn"] / f"05_window{w}_{kind}.png")))"""
         ),
         md(
-            "**Interprétation.** Une fenêtre trop courte (6 mesures = 1 h) ne contient pas un "
-            "cycle journalier complet ; une fenêtre de 144 mesures (24 h) couvre exactement un "
-            "cycle, ce qui aide les modèles à identifier la phase du cycle. Les résultats "
+            "**Lecture.** Une fenêtre trop courte (6 mesures = 1 h) ne contient pas assez "
+            "d'information sur la phase du cycle ; une fenêtre de 144 mesures (24 h) couvre "
+            "un cycle complet mais dilue les mesures les plus récentes. Les résultats "
             "chiffrés ci-dessus sont ceux réellement obtenus."
+        ),
+        md(
+            "## 4. Analyse de robustesse : cibles de test communes\n\n"
+            "Les fenêtres construites indépendamment dans chaque split donnent un nombre de "
+            "prédictions de test différent (900 − fenêtre). Pour comparer rigoureusement les "
+            "MAE, on évalue ensuite toutes les tailles de fenêtre sur **les mêmes** "
+            "horodatages cibles : ceux que la plus grande fenêtre peut atteindre sans sortir "
+            "du split de test. Cette analyse est **supplémentaire** ; elle ne remplace pas "
+            "l'expérience prescrite ci-dessus."
+        ),
+        code(
+            """from src.rnn.experiments import run_common_target_window_experiments
+common = run_common_target_window_experiments(serie, windows=[6, 48, 144], seed=SEED)
+common[["window", "model", "parameters", "test_mae", "test_mae_celsius", "n_test_samples"]].round(4)"""
+        ),
+        code(
+            """display(Image(filename=str(DIRS["figures_rnn"] / "09_common_target_window_experiments.png")))"""
         ),
     ],
 )

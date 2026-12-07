@@ -5544,12 +5544,13 @@
     "val_recall",
     "val_f1",
     "val_roc_auc",
-    "test_metrics",
-    "test_accuracy",
-    "test_precision",
-    "test_recall",
-    "test_f1",
-    "test_roc_auc",
     "rank_by_validation"
+  ],
+  "test_evaluated_during_development": false,
+  "selection_metric": "val_f1",
+  "tie_breakers": [
+    "val_recall",
+    "val_accuracy",
+    "best_val_loss"
   ]
 }

@@ -46,9 +46,14 @@ def main() -> None:
 
     best = select_best(experiments)
     save_json(best, DIRS["results_ann"] / "selected_model.json")
-    print(f"Selected by validation: {best}")
+    print(
+        f"Selected by validation ({best['selection_basis']}): "
+        f"{best['architecture']} / lr={best['learning_rate']} / "
+        f"val F1={best['val_f1']:.4f} / val acc={best['val_accuracy']:.4f}"
+    )
 
     summary = final_evaluation(prepared, experiments, seed=SEED)
+    print(f"Decision threshold (validation only): {summary['decision_threshold']:.2f}")
     print(f"Test metrics: {summary['test_metrics']}")
     print(f"Demonstration: {summary['demonstration']}")
     print("ANN finalization complete.")

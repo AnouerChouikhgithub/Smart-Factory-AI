@@ -1,0 +1,159 @@
+{
+  "generated_at": "2026-12-07T16:40:12+00:00",
+  "seed": 42,
+  "config": {
+    "project": {
+      "name": "Smart Factory AI",
+      "seed": 42
+    },
+    "data": {
+      "ann_raw": "data/raw/ai4i2020.csv",
+      "ann_archive": "data/raw/ai4i.zip",
+      "ann_url": "https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip",
+      "ann_source": "UCI Machine Learning Repository - AI4I 2020 Predictive Maintenance Dataset (ID 601)",
+      "rnn_generated": "data/generated/temperature_series.csv"
+    },
+    "ann": {
+      "target": "Machine failure",
+      "excluded_columns": [
+        "UDI",
+        "Product ID",
+        "TWF",
+        "HDF",
+        "PWF",
+        "OSF",
+        "RNF"
+      ],
+      "categorical_features": [
+        "Type"
+      ],
+      "numerical_features": [
+        "Air temperature [K]",
+        "Process temperature [K]",
+        "Rotational speed [rpm]",
+        "Torque [Nm]",
+        "Tool wear [min]"
+      ],
+      "test_size": 0.15,
+      "val_size": 0.15,
+      "architectures": {
+        "SMALL": [
+          16
+        ],
+        "MEDIUM": [
+          64,
+          32
+        ],
+        "LARGE": [
+          128,
+          64,
+          32
+        ]
+      },
+      "learning_rates": [
+        0.01,
+        0.001,
+        0.0001
+      ],
+      "optimizer": "adam",
+      "loss": "binary_crossentropy",
+      "activation": "relu",
+      "output_activation": "sigmoid",
+      "max_epochs": 300,
+      "batch_size": 32,
+      "early_stopping_patience": 15,
+      "early_stopping_min_delta": 0.0001,
+      "early_stopping_monitor": "val_loss",
+      "restore_best_weights": true,
+      "imbalance": {
+        "strategies": [
+          "none",
+          "class_weight",
+          "random_oversampling"
+        ],
+        "fallback_strategy": "class_weight"
+      },
+      "selection": {
+        "primary_metric": "val_f1",
+        "tie_breakers": [
+          "val_recall",
+          "val_accuracy",
+          "best_val_loss"
+        ],
+        "rationale": "F1 balances missed failures (false negatives) against false alarms (false positives) at the validation operating point; recall is the secondary key because an undetected failure costs more than an unnecessary inspection. Accuracy and validation loss break remaining ties. Test metrics are never consulted."
+      },
+      "threshold": {
+        "objective": "f1",
+        "search_min": 0.05,
+        "search_max": 0.95,
+        "search_step": 0.01
+      }
+    },
+    "rnn": {
+      "seed": 42,
+      "n_samples": 6000,
+      "base_temp": 22.0,
+      "daily_amplitude": 6.0,
+      "daily_period": 144,
+      "weekly_amplitude": 1.5,
+      "weekly_period_days": 7,
+      "noise_std": 0.6,
+      "sampling_minutes": 10,
+      "train_ratio": 0.7,
+      "val_ratio": 0.15,
+      "test_ratio": 0.15,
+      "default_window": 48,
+      "window_sizes": [
+        6,
+        48,
+        144
+      ],
+      "common_target_evaluation": true,
+      "epochs": 15,
+      "batch_size": 64,
+      "optimizer": "adam",
+      "loss": "mse",
+      "metrics": [
+        "mae"
+      ],
+      "architectures": {
+        "MLP": {
+          "hidden_units": 64
+        },
+        "SimpleRNN": {
+          "units": 32
+        },
+        "LSTM": {
+          "units": 32
+        }
+      }
+    }
+  },
+  "software_versions": {
+    "python": "3.14.3",
+    "tensorflow": "2.22.0",
+    "keras": "3.16.0",
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "imbalanced-learn": "0.14.2"
+  },
+  "ann": {
+    "development_table": "results/ann/ann_experiments.csv",
+    "report_table": "results/ann/tables/ann_experiment_summary.csv",
+    "threshold_trace": "results/ann/threshold_optimization.csv",
+    "final_evaluation": "results/ann/final_evaluation.json",
+    "historical_exploratory_with_test_metrics": "results/ann/historical/ann_experiments_exploratory_test_metrics.csv",
+    "historical_note": "The archived exploratory table evaluated all nine candidates on the test split. It is retained for transparency and was NOT used for the corrected model or threshold selection."
+  },
+  "rnn": {
+    "table": "results/rnn/model_comparison.csv",
+    "window_table": "results/rnn/window_experiments.csv",
+    "common_target_table": "results/rnn/common_target_window_experiments.csv",
+    "historical_independent_targets": "results/rnn/historical/window_experiments_independent_test_targets.csv"
+  },
+  "metric_scales": {
+    "ann": "probability threshold applied to sigmoid output",
+    "rnn": "MAE normalised (training-set sigma) plus Celsius conversion"
+  }
+}
