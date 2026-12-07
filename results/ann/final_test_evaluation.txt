@@ -1,0 +1,11 @@
+Final ANN evaluation - MEDIUM / lr=0.01 / strategy=none
+parameters: 2,689
+epochs run: 40 (best epoch 25)
+training time: 20.97 s
+
+Test accuracy    : 0.9767
+Test precision(1): 0.8333
+Test recall(1)   : 0.3922
+Test F1(1)       : 0.5333
+Test ROC-AUC     : 0.9664948104845803
+Confusion matrix : {'tn': 1445, 'fp': 4, 'fn': 31, 'tp': 20}

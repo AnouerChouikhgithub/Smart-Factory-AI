@@ -1,0 +1,10 @@
+{
+  "architecture": "MEDIUM",
+  "learning_rate": 0.01,
+  "strategy": "none",
+  "n_parameters": 2689,
+  "val_accuracy": 0.9806666666666667,
+  "best_val_loss": 0.06559396535158157,
+  "epochs_run": 40,
+  "selection_basis": "validation accuracy, then validation loss, then parameter count"
+}

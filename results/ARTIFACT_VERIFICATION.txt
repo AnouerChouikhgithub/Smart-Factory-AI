@@ -1,0 +1,23 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796657025.875567   20776 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796657028.621040   20776 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+
+ANN artifact verification
+I0000 00:00:1796657029.914783   20776 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: SSE3 SSE4.1 SSE4.2 AVX AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+  [OK ] ANN test accuracy                      recorded=0.976667 reloaded=0.976667 delta=0.00e+00
+  [OK ] ANN test precision                     recorded=0.833333 reloaded=0.833333 delta=0.00e+00
+  [OK ] ANN test recall                        recorded=0.392157 reloaded=0.392157 delta=0.00e+00
+  [OK ] ANN test f1                            recorded=0.533333 reloaded=0.533333 delta=0.00e+00
+  [OK ] ANN test roc_auc                       recorded=0.966495 reloaded=0.966495 delta=0.00e+00
+  params recorded=2689, model=2689
+
+RNN artifact verification
+  [OK ] MLP test MAE (w48)                     recorded=0.129206 reloaded=0.129206 delta=3.01e-09
+  [OK ] SimpleRNN test MAE (w48)               recorded=0.126076 reloaded=0.126076 delta=2.84e-09
+  [OK ] LSTM test MAE (w48)                    recorded=0.118691 reloaded=0.118691 delta=1.38e-09
+  [OK ] normalisation mean                     recorded=22.052999 reloaded=22.052999 delta=0.00e+00
+  [OK ] normalisation std                      recorded=4.402924 reloaded=4.402924 delta=0.00e+00
+
+RESULT: ALL ARTIFACTS VERIFIED

@@ -1,0 +1,89 @@
+# =============================================================================
+# Smart Factory AI - Central experiment configuration
+# Every experiment reads its settings from this file so results are reproducible.
+# =============================================================================
+
+project:
+  name: Smart Factory AI
+  seed: 42
+
+data:
+  ann_raw: data/raw/ai4i2020.csv
+  ann_archive: data/raw/ai4i.zip
+  ann_url: https://archive.ics.uci.edu/static/public/601/ai4i+2020+predictive+maintenance+dataset.zip
+  ann_source: UCI Machine Learning Repository - AI4I 2020 Predictive Maintenance Dataset (ID 601)
+  rnn_generated: data/generated/temperature_series.csv
+
+# -----------------------------------------------------------------------------
+# PART 1 - ANN : binary classification of machine failure
+# -----------------------------------------------------------------------------
+ann:
+  target: Machine failure
+  # Identifiers and failure-mode labels are NOT predictive inputs.
+  excluded_columns: [UDI, Product ID, TWF, HDF, PWF, OSF, RNF]
+  categorical_features: [Type]
+  numerical_features:
+    - Air temperature [K]
+    - Process temperature [K]
+    - Rotational speed [rpm]
+    - Torque [Nm]
+    - Tool wear [min]
+
+  test_size: 0.15
+  val_size: 0.15
+
+  architectures:
+    SMALL: [16]
+    MEDIUM: [64, 32]
+    LARGE: [128, 64, 32]
+
+  learning_rates: [0.01, 0.001, 0.0001]
+
+  optimizer: adam
+  loss: binary_crossentropy
+  activation: relu
+  output_activation: sigmoid
+  max_epochs: 300
+  batch_size: 32
+  early_stopping_patience: 15
+  early_stopping_min_delta: 0.0001
+  early_stopping_monitor: val_loss
+  restore_best_weights: true
+
+  imbalance:
+    # Strategies compared on the validation set before the 9-experiment grid.
+    strategies: [none, class_weight, random_oversampling]
+    # Used only when the comparison cannot be executed (documented fallback).
+    fallback_strategy: class_weight
+
+# -----------------------------------------------------------------------------
+# PART 2 - RNN : IoT temperature forecasting (professor-provided generator)
+# -----------------------------------------------------------------------------
+rnn:
+  seed: 42
+  n_samples: 6000
+  base_temp: 22.0
+  daily_amplitude: 6.0
+  daily_period: 144          # 144 measurements per day (one every 10 minutes)
+  weekly_amplitude: 1.5
+  weekly_period_days: 7
+  noise_std: 0.6
+  sampling_minutes: 10
+
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+
+  default_window: 48         # 48 * 10 min = 8 hours of history
+  window_sizes: [6, 48, 144]
+
+  epochs: 15
+  batch_size: 64
+  optimizer: adam
+  loss: mse
+  metrics: [mae]
+
+  architectures:
+    MLP: {hidden_units: 64}
+    SimpleRNN: {units: 32}
+    LSTM: {units: 32}

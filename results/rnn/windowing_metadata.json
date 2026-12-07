@@ -1,0 +1,54 @@
+{
+  "window": 48,
+  "history_duration": {
+    "measurements": 48,
+    "minutes": 480,
+    "hours": 8.0
+  },
+  "horizon": {
+    "measurements": 1,
+    "minutes": 10
+  },
+  "split_lengths": {
+    "train": 4200,
+    "validation": 900,
+    "test": 900
+  },
+  "window_counts": {
+    "train": 4152,
+    "validation": 852,
+    "test": 852
+  },
+  "shapes": {
+    "X_train": [
+      4152,
+      48,
+      1
+    ],
+    "y_train": [
+      4152
+    ],
+    "X_val": [
+      852,
+      48,
+      1
+    ],
+    "y_val": [
+      852
+    ],
+    "X_test": [
+      852,
+      48,
+      1
+    ],
+    "y_test": [
+      852
+    ]
+  },
+  "normalization": {
+    "mean": 22.05299947285679,
+    "std": 4.402923779710772,
+    "fitted_on": "training split only"
+  },
+  "boundary_policy": "Windows are generated independently inside each chronological split, so no window contains observations from a later split and no target crosses a split boundary. Each split therefore yields len(split) - window samples."
+}

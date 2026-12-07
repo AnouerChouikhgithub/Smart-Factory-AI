@@ -1,0 +1,50 @@
+{
+  "comparison": [
+    {
+      "strategy": "none",
+      "n_parameters": 2689,
+      "epochs_run": 119,
+      "val_accuracy": 0.9773333333333334,
+      "val_precision": 0.6808510638297872,
+      "val_recall": 0.6274509803921569,
+      "val_f1": 0.6530612244897959,
+      "val_roc_auc": 0.9763190300274699,
+      "training_time_seconds": 53.26,
+      "train_class_0": 6763,
+      "train_class_1": 237
+    },
+    {
+      "strategy": "class_weight",
+      "n_parameters": 2689,
+      "epochs_run": 175,
+      "val_accuracy": 0.968,
+      "val_precision": 0.52,
+      "val_recall": 0.7647058823529411,
+      "val_f1": 0.6190476190476191,
+      "val_roc_auc": 0.9763325620103114,
+      "training_time_seconds": 74.29,
+      "train_class_0": 6763,
+      "train_class_1": 237
+    },
+    {
+      "strategy": "random_oversampling",
+      "n_parameters": 2689,
+      "epochs_run": 46,
+      "val_accuracy": 0.9613333333333334,
+      "val_precision": 0.45977011494252873,
+      "val_recall": 0.7843137254901961,
+      "val_f1": 0.5797101449275363,
+      "val_roc_auc": 0.9704055535257581,
+      "training_time_seconds": 35.41,
+      "train_class_0": 6763,
+      "train_class_1": 6763
+    }
+  ],
+  "selected_strategy": "none",
+  "selection_rule": "Highest validation F1 for the failure class, then recall, then accuracy. Test metrics were not computed for this study.",
+  "training_class_distribution_before": {
+    "0": "6763",
+    "1": "237"
+  },
+  "note": "Resampling is applied to the training split only; validation and test splits are never resampled."
+}

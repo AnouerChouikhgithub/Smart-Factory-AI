@@ -1,0 +1,72 @@
+{
+  "selected_configuration": {
+    "architecture": "MEDIUM",
+    "learning_rate": 0.01,
+    "strategy": "none",
+    "n_parameters": 2689,
+    "val_accuracy": 0.9806666666666667,
+    "best_val_loss": 0.06559396535158157,
+    "epochs_run": 40,
+    "selection_basis": "validation accuracy, then validation loss, then parameter count"
+  },
+  "architecture_description": {
+    "architecture": "MEDIUM",
+    "hidden_layers": [
+      64,
+      32
+    ],
+    "activations": [
+      "relu",
+      "relu",
+      "sigmoid"
+    ],
+    "output_activation": "sigmoid",
+    "optimizer": "adam",
+    "loss": "binary_crossentropy"
+  },
+  "imbalance_strategy": "none",
+  "optimizer": "adam",
+  "loss": "binary_crossentropy",
+  "batch_size": 32,
+  "max_epochs": 300,
+  "early_stopping": {
+    "monitor": "val_loss",
+    "patience": 15,
+    "min_delta": 0.0001
+  },
+  "epochs_run": 40,
+  "training_time_seconds": 20.96798349999972,
+  "seed": 42,
+  "test_metrics": {
+    "accuracy": 0.9766666666666667,
+    "precision": 0.8333333333333334,
+    "recall": 0.39215686274509803,
+    "f1": 0.5333333333333333,
+    "threshold": 0.5,
+    "n": 1500,
+    "n_predicted_positive": 24,
+    "roc_auc": 0.9664948104845803,
+    "confusion_matrix": {
+      "tn": 1445,
+      "fp": 4,
+      "fn": 31,
+      "tp": 20
+    }
+  },
+  "validation_metrics": {
+    "accuracy": 0.9806666666666667,
+    "precision": 0.7894736842105263,
+    "recall": 0.5882352941176471,
+    "f1": 0.6741573033707865,
+    "threshold": 0.5,
+    "n": 1500,
+    "n_predicted_positive": 38,
+    "roc_auc": 0.9744380844125089,
+    "confusion_matrix": {
+      "tn": 1441,
+      "fp": 8,
+      "fn": 21,
+      "tp": 30
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "formula": "22 + 6.0*sin(2*pi*t/144) + 1.5*sin(2*pi*t/(144*7)) + N(0, 0.6)",
+  "seed": 42,
+  "n_samples": 6000,
+  "sampling_minutes": 10,
+  "components": {
+    "base_temperature": 22.0,
+    "daily_amplitude": 6.0,
+    "daily_period": 144,
+    "weekly_amplitude": 1.5,
+    "weekly_period": 1008,
+    "noise_std": 0.6
+  },
+  "statistics": {
+    "min": 13.168648064638493,
+    "max": 31.037500037937416,
+    "mean": 22.034750913231203,
+    "std": 4.410721838460022
+  },
+  "saved_csv": "(6000, 3)"
+}

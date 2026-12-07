@@ -1,0 +1,96 @@
+{
+  "selected_configuration": {
+    "architecture": "MEDIUM",
+    "learning_rate": 0.01,
+    "strategy": "none",
+    "n_parameters": 2689,
+    "val_accuracy": 0.9806666666666667,
+    "best_val_loss": 0.06559396535158157,
+    "epochs_run": 40,
+    "selection_basis": "validation accuracy, then validation loss, then parameter count"
+  },
+  "n_parameters": 2689,
+  "epochs_run": 40,
+  "best_epoch": 25,
+  "training_time_seconds": 20.96798349999972,
+  "test_metrics": {
+    "accuracy": 0.9766666666666667,
+    "precision": 0.8333333333333334,
+    "recall": 0.39215686274509803,
+    "f1": 0.5333333333333333,
+    "threshold": 0.5,
+    "n": 1500,
+    "n_predicted_positive": 24,
+    "roc_auc": 0.9664948104845803,
+    "confusion_matrix": {
+      "tn": 1445,
+      "fp": 4,
+      "fn": 31,
+      "tp": 20
+    }
+  },
+  "validation_metrics": {
+    "accuracy": 0.9806666666666667,
+    "precision": 0.7894736842105263,
+    "recall": 0.5882352941176471,
+    "f1": 0.6741573033707865,
+    "threshold": 0.5,
+    "n": 1500,
+    "n_predicted_positive": 38,
+    "roc_auc": 0.9744380844125089,
+    "confusion_matrix": {
+      "tn": 1441,
+      "fp": 8,
+      "fn": 21,
+      "tp": 30
+    }
+  },
+  "demonstration": {
+    "split": "validation",
+    "validation_index": 22,
+    "UDI": 5062,
+    "raw_feature_values": {
+      "Air temperature [K]": 304.0,
+      "Process temperature [K]": 312.9,
+      "Rotational speed [rpm]": 1363.0,
+      "Torque [Nm]": 62.5,
+      "Tool wear [min]": 200.0
+    },
+    "categorical_values": {
+      "Type": "L"
+    },
+    "model_input_vector": [
+      "Type_H",
+      "Type_L",
+      "Type_M",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "model_input_values": {
+      "Type_H": 0.0,
+      "Type_L": 1.0,
+      "Type_M": 0.0,
+      "Air temperature [K]": 1.9903029203414917,
+      "Process temperature [K]": 1.9529595375061035,
+      "Rotational speed [rpm]": -0.9778763651847839,
+      "Torque [Nm]": 2.248678207397461,
+      "Tool wear [min]": 1.4465608596801758
+    },
+    "ground_truth": 1,
+    "ground_truth_label": "Failure",
+    "predicted_class": 1,
+    "predicted_label": "Failure",
+    "probability_no_failure": 0.02404618263244629,
+    "probability_failure": 0.9759538173675537,
+    "decision_threshold": 0.5,
+    "correct": true,
+    "description": "Real validation instance scored by the selected ANN. probabilities and prediction are produced by the trained model."
+  },
+  "artifacts": {
+    "model": "models\\ann\\best_ann_model.keras",
+    "preprocessor": "models\\ann\\preprocessor.joblib"
+  }
+}

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Secrets / local
+.env
+
+# Large raw archives (dataset is re-downloadable, see README)
+data/raw/*.zip
+
+# Logs and scratch (execution logs under results/logs/ are kept as evidence)
+*.log
+!results/logs/*.log
+pdf_text.txt
+
+# Jupyter execution scratch
+notebooks/.ipynb_checkpoints/
+
+# OS
+Thumbs.db
+.DS_Store
