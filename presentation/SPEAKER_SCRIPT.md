@@ -2,7 +2,7 @@
 
 **1,511 spoken words · 11:18.7 of narration · 134 words per minute.**
 
-Individual academic presentation, English, 13 slides. This is the exact text of the recorded narration (`audio/Smart_Factory_AI_Full_Narration.mp3`) and of each slide's speaker notes — one source, three deliverables, so they cannot drift apart. Every number is verified against `results/` by `build/verify_claims.py`.
+Individual academic presentation, English, 13 slides. This is the exact text of the recorded narration (`audio/Smart_Factory_AI_Full_Narration.mp3`) and of each slide's speaker notes — one source, three deliverables, so they cannot drift apart. Every number quoted here matches the artifacts under `results/` and the tables in `docs/TECHNICAL_DOCUMENTATION.md`.
 
 | # | Slide | Audio | Words |
 |---:|---|---:|---:|

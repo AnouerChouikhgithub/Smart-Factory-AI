@@ -113,14 +113,22 @@ compared with CPU numerics.
 
 ## 2. Engineering limitations
 
-- **Dependency versions are lower bounds.** `requirements.txt` does not pin
-  exact versions; reproducibility relies on the versions recorded in
-  `results/experiment_manifest.json`.
+- **Dependencies are installed unpinned.** The repository no longer ships a
+  `requirements.txt`; packages are installed by name, so a fresh install picks
+  the current releases. Reproducibility of the recorded run relies on the
+  versions in `results/experiment_manifest.json` (Python 3.14.3, TensorFlow
+  2.22.0, Keras 3.16.0, scikit-learn 1.9.1, pandas 3.1.2, NumPy 2.5.5,
+  imbalanced-learn 0.14.2).
 - **Models are committed to the repository.** They are small (largest ≈ 200 KB),
   so this is acceptable, but it means binary artifacts and code share a history.
 - **Notebooks are generated from `scripts/build_notebooks.py`.** Manual edits to
   an `.ipynb` are lost on rebuild; the generator is the source of truth.
 - **No CI.** Tests run locally; nothing enforces them on a fresh clone.
+- **The presentation is not regenerable.** The deck build, claim-verification
+  and audit scripts, the design blueprint and the PDF export were removed in the
+  last cleanup. The PPTX, the speaker script and the narration audio are kept as
+  final deliverables, but rebuilding them from source is no longer possible
+  without restoring those scripts.
 - **No packaging.** The project runs from the repository root; it is not an
   installable package.
 
