@@ -60,7 +60,6 @@ def small_ann(prepared):
         learning_rate=0.001,
         strategy="class_weight",
         max_epochs=3,
-        calculate_test=False,
     )
 
 

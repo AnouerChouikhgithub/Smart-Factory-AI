@@ -1,8 +1,7 @@
 # Limitations and Future Work
 
-Everything below is a real limitation of the current project, not a disclaimer.
-None of it is hidden elsewhere in the documentation; where a number looks
-better than the system deserves, the caveat is repeated next to it.
+Every item below is a real limitation of the current project. Where a number
+looks better than the system deserves, the caveat appears next to it.
 
 ---
 
@@ -23,7 +22,7 @@ or bootstrap the test set for intervals on the reported metrics.
 
 The operational model detects **23 of 51 test failures (recall 0.4510)** and
 misses 28. Accuracy 0.9760 is dominated by the 1,449 non-failure rows. The 0.33
-threshold improves on 0.5 (0.3922 → 0.4510) but does not make the model
+threshold improves on 0.5 (recall 0.3922 → 0.4510) but does not make the model
 reliable for autonomous maintenance. Any presentation of this model must state
 the missed-failure count, not only the accuracy.
 
@@ -118,32 +117,16 @@ compared with CPU numerics.
   exact versions; reproducibility relies on the versions recorded in
   `results/experiment_manifest.json`.
 - **Models are committed to the repository.** They are small (largest ≈ 200 KB),
-  so this is acceptable, but it does mean binary artifacts and code share a
-  history.
+  so this is acceptable, but it means binary artifacts and code share a history.
 - **Notebooks are generated from `scripts/build_notebooks.py`.** Manual edits to
   an `.ipynb` are lost on rebuild; the generator is the source of truth.
-- **No CI.** Tests are run locally and their last output is committed to
-  `results/TEST_RESULTS.txt`; nothing enforces them on a fresh clone.
+- **No CI.** Tests run locally; nothing enforces them on a fresh clone.
 - **No packaging.** The project runs from the repository root; it is not an
   installable package.
 
 ---
 
-## 3. Explicitly out of scope
-
-The following were **not** built, by design, and their absence is not a defect
-against the assignment:
-
-- presentation slides, speaker notes or slide outlines;
-- a Streamlit/dashboard/frontend;
-- MQTT, ESP32 or any hardware integration;
-- live monitoring, alerting or deployment infrastructure;
-- additional model families (XGBoost, transformers, autoencoders) or additional
-  datasets.
-
----
-
-## 4. Is the system ready for industrial deployment?
+## 3. Is the system ready for industrial deployment?
 
 **No.** It is an academic study on a public benchmark plus a synthetic series.
 It has no plant cost model, no calibration, no multi-seed validation, no

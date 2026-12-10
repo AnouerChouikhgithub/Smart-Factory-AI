@@ -10,19 +10,22 @@ __pycache__/
 venv/
 env/
 
-# Secrets / local
+# Local secrets / tooling
 .env
+.freebuff/
 
-# Large raw archives (dataset is re-downloadable, see README)
+# Large raw archives (the dataset is re-downloadable, see README)
 data/raw/*.zip
 
-# Logs and scratch (execution logs under results/logs/ are kept as evidence)
+# Logs
 *.log
-!results/logs/*.log
-pdf_text.txt
 
-# Jupyter execution scratch
-notebooks/.ipynb_checkpoints/
+# Office temporary and lock files
+~$*
+.~lock.*
+
+# Presentation build intermediates
+presentation/audio/_build/
 
 # OS
 Thumbs.db

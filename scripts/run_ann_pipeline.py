@@ -20,8 +20,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import pandas as pd  # noqa: E402
-
 from src.ann.evaluate import final_evaluation  # noqa: E402
 from src.ann.experiments import (  # noqa: E402
     format_comparison_table,
@@ -100,7 +98,7 @@ def main() -> None:
     print("[5/8] Running 3 architectures x 3 learning rates = 9 experiments "
           "(validation only, no test access) ...")
     experiments = run_learning_rate_grid(
-        prepared, strategy=strategy, seed=SEED, calculate_test=False
+        prepared, strategy=strategy, seed=SEED
     )
     tables_dir = DIRS["results_ann"] / "tables"
     tables_dir.mkdir(parents=True, exist_ok=True)

@@ -121,7 +121,6 @@ def test_development_experiment_does_not_touch_test(prepared):
         learning_rate=0.01,
         strategy="none",
         max_epochs=2,
-        calculate_test=False,
     )
     assert "test_metrics" not in record
     assert "_prob_test" not in record

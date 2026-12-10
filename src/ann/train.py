@@ -79,14 +79,12 @@ def run_experiment(
     batch_size: Optional[int] = None,
     seed: int = SEED,
     verbose: int = 0,
-    calculate_test: bool = False,
 ) -> Dict[str, object]:
     """Train one ANN configuration and return its full record.
 
-    ``calculate_test`` defaults to ``False`` so that the Phase 1 / Phase 2
-    separation cannot be broken by omission: a development call never scores
-    the test split unless the caller explicitly asks for it, and the only
-    caller that does is the deliberate historical re-evaluation path.
+    Only training and validation metrics are computed. The test split is
+    scored once in ``src.ann.evaluate.final_evaluation``, after the model and
+    its decision threshold have been frozen.
     """
     max_epochs = int(_ANN["max_epochs"] if max_epochs is None else max_epochs)
     batch_size = int(_ANN["batch_size"] if batch_size is None else batch_size)
@@ -148,17 +146,6 @@ def run_experiment(
     record["_prob_train"] = prob_train
     record["_prob_val"] = prob_val
 
-    if calculate_test:
-        prob_test = model.predict(prepared.X_test, verbose=0).ravel()
-        record["_prob_test"] = prob_test
-        test_metrics = binary_metrics(prepared.y_test, prob_test)
-        record["test_metrics"] = test_metrics
-        record["test_accuracy"] = test_metrics["accuracy"]
-        record["test_precision"] = test_metrics["precision"]
-        record["test_recall"] = test_metrics["recall"]
-        record["test_f1"] = test_metrics["f1"]
-        record["test_roc_auc"] = test_metrics["roc_auc"]
-
     record["_model"] = model
     record["_history"] = hist
     return record
@@ -184,10 +171,6 @@ def flatten_record(record: Dict[str, object]) -> Dict[str, object]:
             flat["train_f1"] = value["f1"]
             continue
         if key == "strategy_details":
-            continue
-        if key == "test_metrics":
-            # The scalar test_* fields below carry the same information in a
-            # column-friendly form; the nested dict is not written to CSV.
             continue
         flat[key] = value
     return flat

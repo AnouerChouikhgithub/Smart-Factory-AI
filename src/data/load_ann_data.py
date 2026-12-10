@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import io
 import zipfile
-from typing import Optional
 from urllib.request import urlopen
 
 import pandas as pd
@@ -52,14 +51,6 @@ def download_dataset(force: bool = False) -> "pd.DataFrame":
             csv_path.write_bytes(handle.read())
 
     return pd.read_csv(csv_path)
-
-
-def load_raw_data(path: Optional[str] = None) -> "pd.DataFrame":
-    """Load the raw CSV from disk, downloading it first if necessary."""
-    if path is None:
-        return download_dataset()
-    frame = pd.read_csv(resolve(path))
-    return frame
 
 
 def dataset_overview(frame: "pd.DataFrame") -> dict:

@@ -20,7 +20,6 @@ from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay  # noqa: E40
 
 ANN_FIG = DIRS["figures_ann"]
 RNN_FIG = DIRS["figures_rnn"]
-GLOBAL_FIG = DIRS["figures_global"]
 
 PALETTE = {"0": "#2E86AB", "1": "#D1495B", "accent": "#EDAE49"}
 

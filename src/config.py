@@ -26,7 +26,6 @@ DIRS = {
     "data_generated": PROJECT_ROOT / "data" / "generated",
     "figures_ann": PROJECT_ROOT / "results" / "ann" / "figures",
     "figures_rnn": PROJECT_ROOT / "results" / "rnn" / "figures",
-    "figures_global": PROJECT_ROOT / "results" / "figures",
     "results_ann": PROJECT_ROOT / "results" / "ann",
     "results_rnn": PROJECT_ROOT / "results" / "rnn",
     "models_ann": PROJECT_ROOT / "models" / "ann",
@@ -40,11 +39,6 @@ def ensure_dirs() -> None:
     """Create every directory the project writes to."""
     for path in DIRS.values():
         path.mkdir(parents=True, exist_ok=True)
-
-
-def path(key: str) -> Path:
-    """Return a registered project path."""
-    return DIRS[key]
 
 
 def load_config() -> Dict[str, Any]:

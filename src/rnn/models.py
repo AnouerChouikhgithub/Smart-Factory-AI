@@ -8,8 +8,6 @@ The output Dense layer has NO activation: this is a regression problem.
 """
 from __future__ import annotations
 
-from typing import Dict
-
 import keras
 from keras import layers
 
@@ -53,17 +51,3 @@ def compile_series_model(model: keras.Model) -> keras.Model:
 
 def build_and_compile(model_type: str, window: int) -> keras.Model:
     return compile_series_model(build_series_model(model_type, window))
-
-
-def describe(model_type: str, window: int) -> Dict[str, object]:
-    return {
-        "model": model_type,
-        "window": int(window),
-        "input_shape": [int(window), 1],
-        "output_activation": None,
-        "optimizer": _RNN["optimizer"],
-        "loss": _RNN["loss"],
-        "metrics": list(_RNN["metrics"]),
-        "epochs": int(_RNN["epochs"]),
-        "batch_size": int(_RNN["batch_size"]),
-    }

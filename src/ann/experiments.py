@@ -17,9 +17,8 @@ Phase 2 (final evaluation, ``src.ann.evaluate.final_evaluation``) trains the
 selected configuration once, selects the threshold on validation predictions,
 and only then evaluates the test split once.
 
-The historical exploratory table that did contain test metrics for all nine
-candidates is kept, clearly labelled, under
-``results/ann/historical/`` and was not used for the new selection.
+No candidate is scored on the test split during Phase 1; the test split is
+read once, in Phase 2.
 """
 from __future__ import annotations
 
@@ -71,7 +70,6 @@ def run_imbalance_study(prepared: PreparedData, seed: int = SEED) -> Dict[str, o
             learning_rate=0.001,
             strategy=strategy,
             seed=seed,
-            calculate_test=False,
         )
         records[strategy] = record
         val = record["val_metrics"]
@@ -162,13 +160,11 @@ def run_learning_rate_grid(
     prepared: PreparedData,
     strategy: str,
     seed: int = SEED,
-    calculate_test: bool = False,
 ) -> pd.DataFrame:
     """Execute the 9 mandatory experiments and persist the comparison table.
 
-    ``calculate_test`` defaults to ``False``: during development no candidate
-    is scored on the test split. It exists only so that a deliberate,
-    documented re-evaluation of historical behaviour remains possible.
+    No candidate is scored on the test split: development uses training and
+    validation data only.
     """
     rows: List[Dict[str, object]] = []
     histories: Dict[str, Dict[str, List[float]]] = {}
@@ -181,7 +177,6 @@ def run_learning_rate_grid(
                 learning_rate=float(learning_rate),
                 strategy=strategy,
                 seed=seed,
-                calculate_test=calculate_test,
             )
             rows.append(flatten_record(record))
             histories[f"{architecture}_lr{learning_rate}"] = record["_history"]
@@ -205,7 +200,7 @@ def run_learning_rate_grid(
             "n_experiments": int(len(table)),
             "histories": histories,
             "columns": list(table.columns),
-            "test_evaluated_during_development": bool(calculate_test),
+            "test_set_used_during_development": False,
             "selection_metric": PRIMARY_METRIC,
             "tie_breakers": TIE_BREAKERS,
         },

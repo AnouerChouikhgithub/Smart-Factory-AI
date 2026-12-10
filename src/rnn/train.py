@@ -8,8 +8,6 @@ from __future__ import annotations
 import time
 from typing import Dict, Optional
 
-import numpy as np
-
 from src.config import CFG, SEED, set_global_seeds
 from src.evaluation.metrics import regression_metrics
 from src.preprocessing.rnn_preprocessing import RNNData
@@ -76,12 +74,3 @@ def train_series_model(
         "predictions_test": pred_test,
         "_model": model,
     }
-
-
-def reload_mae(model_path, data: RNNData) -> float:
-    """Reload a saved model and recompute its test MAE (persistence check)."""
-    import keras
-
-    model = keras.models.load_model(model_path)
-    pred = model.predict(data.X_test, verbose=0).ravel()
-    return float(np.mean(np.abs(pred - data.y_test)))

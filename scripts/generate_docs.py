@@ -30,7 +30,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.config import CFG, DIRS, SEED, load_json, save_json  # noqa: E402
 
 DOC = DIRS["docs"] / "TECHNICAL_DOCUMENTATION.md"
-RESULTS_DOC = DIRS["docs"] / "EXPERIMENTAL_RESULTS.md"
 MANIFEST = DIRS["results_ann"].parent / "experiment_manifest.json"
 
 
@@ -399,46 +398,6 @@ def rnn_common() -> str:
     return body + note + _source_line(path, DIRS["results_rnn"] / "common_target_window_experiments.json")
 
 
-def headline() -> str:
-    """Compact, always-current summary used by EXPERIMENTAL_RESULTS.md."""
-    ann = load_json(DIRS["results_ann"] / "final_evaluation.json")
-    rnn = pd.read_csv(DIRS["results_rnn"] / "model_comparison.csv")
-    chosen = ann["selected_configuration"]
-    test = ann["test_metrics"]
-    cm = test["confusion_matrix"]
-    ann_rows = [
-        ["Model", f"{chosen['architecture']}, {int(chosen['n_parameters']):,} parameters",],
-        ["Selection", f"validation F1 (val F1 = {chosen['val_f1']:.4f})"],
-        ["Decision threshold", f"{ann['decision_threshold']:.2f} (selected on validation)"],
-        ["Test accuracy", _fmt(test["accuracy"])],
-        ["Test precision (failure)", _fmt(test["precision"])],
-        ["Test recall (failure)", _fmt(test["recall"])],
-        ["Test F1 (failure)", _fmt(test["f1"])],
-        ["Test ROC-AUC", _fmt(test["roc_auc"])],
-        ["Confusion matrix", f"tn {cm['tn']}, fp {cm['fp']}, fn {cm['fn']}, tp {cm['tp']}"],
-    ]
-    rnn_rows = []
-    for _, row in rnn.iterrows():
-        rnn_rows.append(
-            [
-                row["model"],
-                row["parameters"],
-                _fmt(row["test_mae"]),
-                _fmt(row["test_mae_celsius"]),
-            ]
-        )
-    body = _md_table(["ANN — final evaluation", "Value"], ann_rows)
-    body += "\n\n"
-    body += _md_table(
-        ["RNN model (window 48)", "Parameters", "Test MAE (normalised)", "Test MAE (°C)"],
-        rnn_rows,
-    )
-    return body + _source_line(
-        DIRS["results_ann"] / "final_evaluation.json",
-        DIRS["results_rnn"] / "model_comparison.csv",
-    )
-
-
 def provenance() -> str:
     from importlib.metadata import version
 
@@ -498,23 +457,12 @@ def write_manifest() -> Dict[str, object]:
             "report_table": _relative(DIRS["results_ann"] / "tables" / "ann_experiment_summary.csv"),
             "threshold_trace": _relative(DIRS["results_ann"] / "threshold_optimization.csv"),
             "final_evaluation": _relative(DIRS["results_ann"] / "final_evaluation.json"),
-            "historical_exploratory_with_test_metrics": _relative(
-                DIRS["results_ann"] / "historical" / "ann_experiments_exploratory_test_metrics.csv"
-            ),
-            "historical_note": (
-                "The archived exploratory table evaluated all nine candidates on the "
-                "test split. It is retained for transparency and was NOT used for the "
-                "corrected model or threshold selection."
-            ),
         },
         "rnn": {
             "table": _relative(DIRS["results_rnn"] / "model_comparison.csv"),
             "window_table": _relative(DIRS["results_rnn"] / "window_experiments.csv"),
             "common_target_table": _relative(
                 DIRS["results_rnn"] / "common_target_window_experiments.csv"
-            ),
-            "historical_independent_targets": _relative(
-                DIRS["results_rnn"] / "historical" / "window_experiments_independent_test_targets.csv"
             ),
         },
         "metric_scales": {
@@ -542,10 +490,6 @@ def main() -> None:
     for key, block in blocks.items():
         text = _inject(text, key, block)
     DOC.write_text(text, encoding="utf-8")
-    if RESULTS_DOC.exists():
-        results_text = RESULTS_DOC.read_text(encoding="utf-8")
-        results_text = _inject(results_text, "headline", headline())
-        RESULTS_DOC.write_text(results_text, encoding="utf-8")
     manifest = write_manifest()
     print(f"Documentation tables generated into {DOC}")
     print(f"Manifest written to {MANIFEST} ({len(manifest['software_versions'])} version entries)")

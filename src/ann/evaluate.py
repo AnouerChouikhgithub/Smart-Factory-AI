@@ -110,7 +110,6 @@ def final_evaluation(
         learning_rate=best["learning_rate"],
         strategy=best["strategy"],
         seed=seed,
-        calculate_test=False,
     )
     model = record["_model"]
     history = record["_history"]

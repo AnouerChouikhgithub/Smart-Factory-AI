@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T17:13:05+00:00",
+  "generated_at": "2026-12-10T12:27:28+00:00",
   "seed": 42,
   "config": {
     "project": {
@@ -142,15 +142,12 @@
     "development_table": "results/ann/ann_experiments.csv",
     "report_table": "results/ann/tables/ann_experiment_summary.csv",
     "threshold_trace": "results/ann/threshold_optimization.csv",
-    "final_evaluation": "results/ann/final_evaluation.json",
-    "historical_exploratory_with_test_metrics": "results/ann/historical/ann_experiments_exploratory_test_metrics.csv",
-    "historical_note": "The archived exploratory table evaluated all nine candidates on the test split. It is retained for transparency and was NOT used for the corrected model or threshold selection."
+    "final_evaluation": "results/ann/final_evaluation.json"
   },
   "rnn": {
     "table": "results/rnn/model_comparison.csv",
     "window_table": "results/rnn/window_experiments.csv",
-    "common_target_table": "results/rnn/common_target_window_experiments.csv",
-    "historical_independent_targets": "results/rnn/historical/window_experiments_independent_test_targets.csv"
+    "common_target_table": "results/rnn/common_target_window_experiments.csv"
   },
   "metric_scales": {
     "ann": "probability threshold applied to sigmoid output",

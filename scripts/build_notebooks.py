@@ -253,7 +253,7 @@ pd.DataFrame(record["_history"]).head()"""
         ),
         md(
             "Le choix du modèle repose **uniquement** sur la validation et aucune métrique de "
-            "test n'est calculée pendant la phase de développement (`calculate_test=False`). "
+            "test n'est calculée pendant la phase de développement. "
             "Le test n'est évalué qu'une seule fois, après sélection du modèle **et** du seuil "
             "de décision (voir notebook 03 et `results/ann/final_evaluation.json`)."
         ),
